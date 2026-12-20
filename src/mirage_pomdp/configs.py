@@ -110,15 +110,17 @@ def generate_config_pools(
     seed: int = 20261220,
     n_train: int = 24,
     n_tune: int = 12,
+    n_calib: int = 12,
     n_eval_interp: int = 10,
     n_eval_extrap: int = 10,
 ) -> dict[str, list[ScenarioConfig]]:
-    """Generate and deterministically partition disjoint train/tune/eval configuration pools.
+    """Generate and deterministically partition disjoint train/tune/calib/eval pools.
 
     All four pools use strictly disjoint attacker spawn pairs, camper (cell, facing)
     anchors, and patrol waypoint loops:
       - train:       reaction_delay in {1, 3}
       - tune:        reaction_delay in {1, 3}
+      - calib:       reaction_delay in {1, 3} (used strictly for env calibration)
       - eval_interp: reaction_delay == 2 (strictly inside [1, 3])
       - eval_extrap: reaction_delay == 0 (strictly faster/outside [1, 3])
     """
@@ -145,30 +147,45 @@ def generate_config_pools(
     rng.shuffle(a_routes)
     rng.shuffle(b_routes)
 
-    def _split_list(items: list, f_train: float = 0.55, f_tune: float = 0.22):
+    def _split_list(
+        items: list,
+        f_train: float = 0.42,
+        f_tune: float = 0.18,
+        f_calib: float = 0.18,
+    ):
         n = len(items)
         i1 = max(1, int(round(n * f_train)))
         i2 = max(i1 + 1, int(round(n * (f_train + f_tune))))
-        return items[:i1], items[i1:i2], items[i2:]
+        i3 = max(i2 + 1, int(round(n * (f_train + f_tune + f_calib))))
+        return items[:i1], items[i1:i2], items[i2:i3], items[i3:]
 
-    sp_tr, sp_tu, sp_ev = _split_list(spawn_pairs)
-    aa_tr, aa_tu, aa_ev = _split_list(a_anchors)
-    ba_tr, ba_tu, ba_ev = _split_list(b_anchors)
-    ar_tr, ar_tu, ar_ev = _split_list(a_routes)
-    br_tr, br_tu, br_ev = _split_list(b_routes)
+    sp_tr, sp_tu, sp_ca, sp_ev = _split_list(spawn_pairs)
+    aa_tr, aa_tu, aa_ca, aa_ev = _split_list(a_anchors)
+    ba_tr, ba_tu, ba_ca, ba_ev = _split_list(b_anchors)
+    ar_tr, ar_tu, ar_ca, ar_ev = _split_list(a_routes)
+    br_tr, br_tu, br_ca, br_ev = _split_list(b_routes)
 
-    # Guarantee strict global disjointness even if an anchor/route appears in both A & B lists.
-    used_a_ev = set(aa_ev)
-    used_a_nt = set(aa_tr) | set(aa_tu)
-    ba_tr = [x for x in ba_tr if x not in used_a_ev] or ba_tr
-    ba_tu = [x for x in ba_tu if x not in used_a_ev] or ba_tu
-    ba_ev = [x for x in ba_ev if x not in used_a_nt] or ba_ev
+    # Assign each unique anchor / canonical route globally to its first split owner so
+    # an overlapping connector/mid anchor never leaks across train/tune/calib/eval.
+    split_aa = [("train", aa_tr), ("tune", aa_tu), ("calib", aa_ca), ("eval", aa_ev)]
+    owner_anchor: dict[tuple[int, int], str] = {}
+    for sname, pool in split_aa:
+        for item in pool:
+            owner_anchor.setdefault(item, sname)
+    ba_tr = [x for x in ba_tr if owner_anchor.get(x, "train") == "train"] or ba_tr
+    ba_tu = [x for x in ba_tu if owner_anchor.get(x, "tune") == "tune"] or ba_tu
+    ba_ca = [x for x in ba_ca if owner_anchor.get(x, "calib") == "calib"] or ba_ca
+    ba_ev = [x for x in ba_ev if owner_anchor.get(x, "eval") == "eval"] or ba_ev
 
-    used_r_ev = {tuple(sorted(r)) for r in ar_ev}
-    used_r_nt = {tuple(sorted(r)) for r in ar_tr} | {tuple(sorted(r)) for r in ar_tu}
-    br_tr = [x for x in br_tr if tuple(sorted(x)) not in used_r_ev] or br_tr
-    br_tu = [x for x in br_tu if tuple(sorted(x)) not in used_r_ev] or br_tu
-    br_ev = [x for x in br_ev if tuple(sorted(x)) not in used_r_nt] or br_ev
+    split_ar = [("train", ar_tr), ("tune", ar_tu), ("calib", ar_ca), ("eval", ar_ev)]
+    owner_route: dict[tuple[int, ...], str] = {}
+    for sname, pool in split_ar:
+        for item in pool:
+            owner_route.setdefault(tuple(sorted(item)), sname)
+    br_tr = [x for x in br_tr if owner_route.get(tuple(sorted(x)), "train") == "train"] or br_tr
+    br_tu = [x for x in br_tu if owner_route.get(tuple(sorted(x)), "tune") == "tune"] or br_tu
+    br_ca = [x for x in br_ca if owner_route.get(tuple(sorted(x)), "calib") == "calib"] or br_ca
+    br_ev = [x for x in br_ev if owner_route.get(tuple(sorted(x)), "eval") == "eval"] or br_ev
 
     # Split eval anchors/spawns cleanly between interp and extrap too if enough exist,
     # while keeping eval completely disjoint from train and tune.
@@ -278,6 +295,12 @@ def generate_config_pools(
         patrol_intervals=[3, 5],
         peek_durations=[3, 5],
     )
+    calib_cfgs = _sample_configs(
+        "calib", n_calib, sp_ca, aa_ca, ba_ca, ar_ca, br_ca,
+        reaction_choices=[1, 3],
+        patrol_intervals=[3, 5],
+        peek_durations=[3, 5],
+    )
     eval_interp_cfgs = _sample_configs(
         "eval_interp", n_eval_interp, sp_ev[: len(sp_ev) // 2 or len(sp_ev)],
         aa_ev, ba_ev, ar_ev, br_ev,
@@ -296,6 +319,7 @@ def generate_config_pools(
     return {
         "train": train_cfgs,
         "tune": tune_cfgs,
+        "calib": calib_cfgs,
         "eval_interp": eval_interp_cfgs,
         "eval_extrap": eval_extrap_cfgs,
         "eval": eval_interp_cfgs + eval_extrap_cfgs,
@@ -305,7 +329,7 @@ def generate_config_pools(
 def save_config_pools(pools: dict[str, list[ScenarioConfig]], out_dir: str | Path) -> None:
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
-    for key in ("train", "tune", "eval"):
+    for key in ("train", "tune", "calib", "eval"):
         payload = [asdict(c) for c in pools[key]]
         (out_path / f"{key}_configs.json").write_text(
             json.dumps(payload, indent=2), encoding="utf-8"

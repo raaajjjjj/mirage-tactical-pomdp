@@ -220,9 +220,10 @@ def test_hmm_belief_update(graph: MirageGraph) -> None:
 
 
 def test_config_pools_strictly_disjoint(pools) -> None:
-    tr, tu, ev = pools["train"], pools["tune"], pools["eval"]
+    tr, tu, ca, ev = pools["train"], pools["tune"], pools["calib"], pools["eval"]
     assert len(tr) >= 20
     assert len(tu) >= 10
+    assert len(ca) >= 10
     assert len(ev) >= 10
 
     def _canonical_spawns(cfgs):
@@ -234,12 +235,14 @@ def test_config_pools_strictly_disjoint(pools) -> None:
     def _patrol_loops(cfgs):
         return {tuple(sorted(c.patrol_routes[i])) for c in cfgs for i in range(2)}
 
-    assert _canonical_spawns(tr).isdisjoint(_canonical_spawns(ev))
-    assert _canonical_spawns(tu).isdisjoint(_canonical_spawns(ev))
-    assert _camper_anchors(tr).isdisjoint(_camper_anchors(ev))
-    assert _camper_anchors(tu).isdisjoint(_camper_anchors(ev))
-    assert _patrol_loops(tr).isdisjoint(_patrol_loops(ev))
-    assert _patrol_loops(tu).isdisjoint(_patrol_loops(ev))
+    split_lists = [("train", tr), ("tune", tu), ("calib", ca), ("eval", ev)]
+    for i in range(len(split_lists)):
+        for j in range(i + 1, len(split_lists)):
+            n1, p1 = split_lists[i]
+            n2, p2 = split_lists[j]
+            assert _canonical_spawns(p1).isdisjoint(_canonical_spawns(p2)), f"spawns overlap {n1}/{n2}"
+            assert _camper_anchors(p1).isdisjoint(_camper_anchors(p2)), f"anchors overlap {n1}/{n2}"
+            assert _patrol_loops(p1).isdisjoint(_patrol_loops(p2)), f"routes overlap {n1}/{n2}"
 
     # Verify interpolation vs extrapolation reaction delays
     tr_delays = {c.reaction_delay for c in tr}
@@ -248,3 +251,33 @@ def test_config_pools_strictly_disjoint(pools) -> None:
     assert tr_delays == {1, 3}
     assert interp_delays == {2}
     assert extrap_delays == {0}
+
+
+def test_camper_approach_coverage(graph: MirageGraph, pools) -> None:
+    """Verify every config's campers cover a minimum fraction of shortest-path approach cells."""
+    for split_name in ("train", "tune", "calib", "eval"):
+        cfgs = pools[split_name]
+        coverages = []
+        tgt_watched = 0
+        for c in cfgs:
+            tgt = int(graph.nearest_site_cell[c.attacker_spawns[0]])
+            near_path: set[int] = set()
+            for sp in c.attacker_spawns:
+                cur = sp
+                for _ in range(30):
+                    if cur == tgt:
+                        near_path.add(cur)
+                        break
+                    if graph.dist_to_nearest_site[cur] <= 950.0:
+                        near_path.add(cur)
+                    cur = int(graph.next_hop_cell[cur, tgt])
+            v0 = graph.vis_fov[c.defender_spawns[0], c.camper_facings[0]]
+            v1 = graph.vis_fov[c.defender_spawns[1], c.camper_facings[1]]
+            union_vis = v0 | v1
+            if union_vis[tgt]:
+                tgt_watched += 1
+            cov_frac = float(sum(1 for cell in near_path if union_vis[cell])) / max(len(near_path), 1)
+            coverages.append(cov_frac)
+        assert min(coverages) >= 0.15, f"{split_name} min coverage too low: {min(coverages):.3f}"
+        assert np.mean(coverages) >= 0.30, f"{split_name} mean coverage too low: {np.mean(coverages):.3f}"
+        assert tgt_watched / len(cfgs) >= 0.85, f"{split_name} target watch rate too low: {tgt_watched}/{len(cfgs)}"

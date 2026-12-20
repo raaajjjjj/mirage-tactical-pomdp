@@ -1,0 +1,374 @@
+[
+  {
+    "config_id": "calib_00",
+    "split": "calib",
+    "attacker_spawns": [
+      17,
+      50
+    ],
+    "defender_spawns": [
+      160,
+      107
+    ],
+    "camper_facings": [
+      1,
+      0
+    ],
+    "patrol_routes": [
+      [
+        77,
+        73,
+        86
+      ],
+      [
+        122,
+        135,
+        136
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "calib_01",
+    "split": "calib",
+    "attacker_spawns": [
+      93,
+      4
+    ],
+    "defender_spawns": [
+      141,
+      73
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        102,
+        123,
+        136
+      ],
+      [
+        86,
+        98,
+        118
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "calib_02",
+    "split": "calib",
+    "attacker_spawns": [
+      52,
+      67
+    ],
+    "defender_spawns": [
+      76,
+      141
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        77,
+        73,
+        86
+      ],
+      [
+        136,
+        135,
+        150
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "calib_03",
+    "split": "calib",
+    "attacker_spawns": [
+      94,
+      49
+    ],
+    "defender_spawns": [
+      141,
+      73
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        107,
+        122,
+        135
+      ],
+      [
+        76,
+        73,
+        85
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "calib_04",
+    "split": "calib",
+    "attacker_spawns": [
+      5,
+      66
+    ],
+    "defender_spawns": [
+      141,
+      107
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        109,
+        127,
+        141
+      ],
+      [
+        84,
+        102,
+        123
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "calib_05",
+    "split": "calib",
+    "attacker_spawns": [
+      64,
+      4
+    ],
+    "defender_spawns": [
+      141,
+      160
+    ],
+    "camper_facings": [
+      0,
+      1
+    ],
+    "patrol_routes": [
+      [
+        87,
+        108,
+        131
+      ],
+      [
+        73,
+        85,
+        118
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "calib_06",
+    "split": "calib",
+    "attacker_spawns": [
+      2,
+      75
+    ],
+    "defender_spawns": [
+      76,
+      65
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        127,
+        134,
+        141
+      ],
+      [
+        65,
+        68,
+        80
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "calib_07",
+    "split": "calib",
+    "attacker_spawns": [
+      94,
+      16
+    ],
+    "defender_spawns": [
+      80,
+      141
+    ],
+    "camper_facings": [
+      3,
+      0
+    ],
+    "patrol_routes": [
+      [
+        136,
+        149,
+        153
+      ],
+      [
+        109,
+        127,
+        141
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "calib_08",
+    "split": "calib",
+    "attacker_spawns": [
+      28,
+      75
+    ],
+    "defender_spawns": [
+      160,
+      107
+    ],
+    "camper_facings": [
+      1,
+      0
+    ],
+    "patrol_routes": [
+      [
+        73,
+        85,
+        118
+      ],
+      [
+        107,
+        135,
+        136
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "calib_09",
+    "split": "calib",
+    "attacker_spawns": [
+      66,
+      17
+    ],
+    "defender_spawns": [
+      80,
+      141
+    ],
+    "camper_facings": [
+      2,
+      0
+    ],
+    "patrol_routes": [
+      [
+        102,
+        123,
+        136
+      ],
+      [
+        156,
+        152,
+        159
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "calib_10",
+    "split": "calib",
+    "attacker_spawns": [
+      12,
+      67
+    ],
+    "defender_spawns": [
+      76,
+      150
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        127,
+        141,
+        152
+      ],
+      [
+        80,
+        87,
+        108
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "calib_11",
+    "split": "calib",
+    "attacker_spawns": [
+      53,
+      2
+    ],
+    "defender_spawns": [
+      24,
+      141
+    ],
+    "camper_facings": [
+      3,
+      0
+    ],
+    "patrol_routes": [
+      [
+        122,
+        135,
+        136
+      ],
+      [
+        73,
+        85,
+        118
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  }
+]

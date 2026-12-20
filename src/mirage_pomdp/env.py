@@ -10,6 +10,8 @@ from mirage_pomdp.configs import ScenarioConfig
 from mirage_pomdp.graph import MirageGraph
 from mirage_pomdp.hmm import ExactGraphHMM
 
+ENV_VERSION = "v0.1.0"
+
 MODE_MOVING = 0
 MODE_HOLDING = 1
 MODE_PEEKING = 2
@@ -19,14 +21,14 @@ MODE_PEEKING = 2
 class DuelParams:
     """Parameters governing probabilistic per-tick duel resolution."""
 
-    base_damage: float = 44.0
-    base_hit_prob: float = 0.85
-    holding_acc_mult: float = 1.20
+    base_damage: float = 52.0
+    base_hit_prob: float = 0.90
+    holding_acc_mult: float = 1.25
     peeking_acc_mult: float = 0.95
-    moving_acc_mult: float = 0.25
-    first_spot_dmg_mult: float = 1.35
-    dry_entry_vuln_mult: float = 1.50
-    peek_exposure_mult: float = 0.35
+    moving_acc_mult: float = 0.20
+    first_spot_dmg_mult: float = 1.45
+    dry_entry_vuln_mult: float = 1.85
+    peek_exposure_mult: float = 0.34
     max_duel_range: float = 3200.0
     min_dist_mult: float = 0.45
     dmg_jitter_low: float = 0.90
@@ -268,8 +270,14 @@ class MirageTacticalEnv:
         self.atk_mode[idx] = MODE_HOLDING
         self.atk_hp[idx] = 100.0
 
-        self.def_cell[idx] = self.cfg_def_spawns[cfg_indices]
-        self.def_facing[idx] = self.cfg_camper_facings[cfg_indices]
+        if self.bot_archetype == "patrol_and_peek":
+            self.def_cell[idx] = self.cfg_patrol_routes[cfg_indices, :, 0]
+            for b in idx:
+                for d in range(2):
+                    self.def_facing[b, d] = int(self.best_look_facing[self.def_cell[b, d]])
+        else:
+            self.def_cell[idx] = self.cfg_def_spawns[cfg_indices]
+            self.def_facing[idx] = self.cfg_camper_facings[cfg_indices]
         self.def_mode[idx] = MODE_HOLDING
         self.def_hp[idx] = 100.0
 

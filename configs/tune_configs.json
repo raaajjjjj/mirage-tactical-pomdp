@@ -3,27 +3,27 @@
     "config_id": "tune_00",
     "split": "tune",
     "attacker_spawns": [
-      52,
-      66
+      49,
+      63
     ],
     "defender_spawns": [
-      109,
-      107
+      141,
+      127
     ],
     "camper_facings": [
-      0,
-      0
+      1,
+      2
     ],
     "patrol_routes": [
       [
-        85,
-        73,
-        86
+        70,
+        77,
+        73
       ],
       [
-        80,
-        87,
-        104
+        135,
+        136,
+        149
       ]
     ],
     "patrol_interval": 3,
@@ -34,26 +34,26 @@
     "config_id": "tune_01",
     "split": "tune",
     "attacker_spawns": [
-      49,
-      12
+      28,
+      2
     ],
     "defender_spawns": [
-      68,
-      109
+      153,
+      70
     ],
     "camper_facings": [
-      2,
+      0,
       0
     ],
     "patrol_routes": [
       [
-        141,
-        157,
-        158
+        80,
+        87,
+        104
       ],
       [
-        109,
-        127,
+        124,
+        134,
         141
       ]
     ],
@@ -65,27 +65,27 @@
     "config_id": "tune_02",
     "split": "tune",
     "attacker_spawns": [
-      53,
-      64
+      32,
+      93
     ],
     "defender_spawns": [
       109,
-      101
+      153
     ],
     "camper_facings": [
       0,
-      1
+      0
     ],
     "patrol_routes": [
       [
-        73,
         85,
+        103,
         118
       ],
       [
-        89,
-        85,
-        98
+        96,
+        107,
+        122
       ]
     ],
     "patrol_interval": 3,
@@ -96,27 +96,27 @@
     "config_id": "tune_03",
     "split": "tune",
     "attacker_spawns": [
-      63,
-      50
+      64,
+      51
     ],
     "defender_spawns": [
-      102,
-      109
+      153,
+      141
     ],
     "camper_facings": [
-      1,
-      0
+      0,
+      1
     ],
     "patrol_routes": [
       [
-        89,
-        85,
-        98
+        68,
+        84,
+        102
       ],
       [
-        86,
-        98,
-        118
+        73,
+        85,
+        103
       ]
     ],
     "patrol_interval": 5,
@@ -128,11 +128,11 @@
     "split": "tune",
     "attacker_spawns": [
       53,
-      93
+      66
     ],
     "defender_spawns": [
       109,
-      102
+      80
     ],
     "camper_facings": [
       0,
@@ -140,14 +140,14 @@
     ],
     "patrol_routes": [
       [
-        127,
-        141,
-        152
+        154,
+        152,
+        158
       ],
       [
-        123,
-        136,
-        153
+        70,
+        77,
+        73
       ]
     ],
     "patrol_interval": 3,
@@ -159,26 +159,26 @@
     "split": "tune",
     "attacker_spawns": [
       50,
-      12
+      49
     ],
     "defender_spawns": [
-      24,
-      109
+      119,
+      97
     ],
     "camper_facings": [
-      3,
-      0
+      0,
+      1
     ],
     "patrol_routes": [
       [
-        84,
         96,
+        107,
         122
       ],
       [
-        73,
+        70,
         77,
-        90
+        73
       ]
     ],
     "patrol_interval": 5,
@@ -189,27 +189,27 @@
     "config_id": "tune_06",
     "split": "tune",
     "attacker_spawns": [
-      4,
-      94
+      64,
+      75
     ],
     "defender_spawns": [
-      76,
-      102
+      133,
+      119
     ],
     "camper_facings": [
       0,
-      4
+      0
     ],
     "patrol_routes": [
       [
-        73,
-        85,
-        97
+        70,
+        77,
+        73
       ],
       [
         80,
-        102,
-        107
+        87,
+        101
       ]
     ],
     "patrol_interval": 3,
@@ -221,26 +221,26 @@
     "split": "tune",
     "attacker_spawns": [
       67,
-      53
+      5
     ],
     "defender_spawns": [
-      68,
-      109
+      119,
+      141
     ],
     "camper_facings": [
-      2,
-      0
+      0,
+      1
     ],
     "patrol_routes": [
       [
-        129,
-        136,
-        153
+        24,
+        45,
+        65
       ],
       [
-        77,
-        73,
-        86
+        85,
+        103,
+        133
       ]
     ],
     "patrol_interval": 5,
@@ -251,12 +251,12 @@
     "config_id": "tune_08",
     "split": "tune",
     "attacker_spawns": [
-      4,
-      32
+      32,
+      75
     ],
     "defender_spawns": [
       109,
-      123
+      136
     ],
     "camper_facings": [
       0,
@@ -264,14 +264,14 @@
     ],
     "patrol_routes": [
       [
-        127,
-        141,
-        152
+        124,
+        134,
+        139
       ],
       [
-        136,
-        135,
-        150
+        71,
+        96,
+        107
       ]
     ],
     "patrol_interval": 3,
@@ -282,27 +282,27 @@
     "config_id": "tune_09",
     "split": "tune",
     "attacker_spawns": [
-      51,
-      2
+      66,
+      49
     ],
     "defender_spawns": [
-      150,
+      127,
       109
     ],
     "camper_facings": [
-      0,
+      2,
       0
     ],
     "patrol_routes": [
       [
-        141,
-        134,
-        103
+        70,
+        77,
+        73
       ],
       [
-        73,
         85,
-        97
+        103,
+        124
       ]
     ],
     "patrol_interval": 5,
@@ -313,27 +313,27 @@
     "config_id": "tune_10",
     "split": "tune",
     "attacker_spawns": [
-      17,
-      50
+      52,
+      53
     ],
     "defender_spawns": [
-      76,
-      80
+      97,
+      101
     ],
     "camper_facings": [
-      0,
-      2
+      1,
+      1
     ],
     "patrol_routes": [
       [
-        109,
-        127,
-        134
+        70,
+        77,
+        73
       ],
       [
-        65,
-        68,
-        80
+        70,
+        77,
+        73
       ]
     ],
     "patrol_interval": 3,
@@ -344,27 +344,27 @@
     "config_id": "tune_11",
     "split": "tune",
     "attacker_spawns": [
-      93,
-      4
+      75,
+      52
     ],
     "defender_spawns": [
-      68,
-      109
+      153,
+      97
     ],
     "camper_facings": [
-      2,
-      0
+      0,
+      1
     ],
     "patrol_routes": [
       [
-        65,
-        84,
-        102
+        135,
+        136,
+        149
       ],
       [
-        133,
-        103,
-        128
+        70,
+        77,
+        73
       ]
     ],
     "patrol_interval": 5,
