@@ -1,0 +1,2392 @@
+{
+  "env_version": "v0.1.0",
+  "git_commit": "431e413b82f5b3024a92489b0648f5c548f4ce33",
+  "hyperparams": {
+    "lr": 0.0004,
+    "ent_coef": 0.015,
+    "ent_coef_end": 0.003,
+    "vf_coef": 0.5,
+    "clip_coef": 0.2,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "update_epochs": 4,
+    "num_minibatches": 4,
+    "rollout_steps": 64,
+    "num_envs": 32,
+    "hidden_dim": 256,
+    "max_grad_norm": 0.5,
+    "total_timesteps": 350000,
+    "eval_deterministic": false
+  },
+  "baselines": {
+    "camper": {
+      "random_valid": {
+        "win_rate": 0.0036,
+        "ci95": [
+          0.0004,
+          0.008400000000000001
+        ],
+        "dry_peek_deaths_per_round": 0.0508,
+        "mean_steps": 71.8944,
+        "peeks_per_round": 47.3604,
+        "atk_kills_per_round": 0.0144
+      },
+      "shortest_path_rush": {
+        "win_rate": 0.0656,
+        "ci95": [
+          0.0288,
+          0.11520999999999994
+        ],
+        "dry_peek_deaths_per_round": 1.624,
+        "mean_steps": 10.5656,
+        "peeks_per_round": 0.0,
+        "atk_kills_per_round": 0.0052
+      },
+      "good_scripted": {
+        "win_rate": 0.7060000000000001,
+        "ci95": [
+          0.54878,
+          0.8404899999999995
+        ],
+        "dry_peek_deaths_per_round": 0.0,
+        "mean_steps": 16.8424,
+        "peeks_per_round": 7.4276,
+        "atk_kills_per_round": 0.8116
+      }
+    },
+    "patrol_and_peek": {
+      "random_valid": {
+        "win_rate": 0.009600000000000003,
+        "ci95": [
+          0.004,
+          0.016800000000000002
+        ],
+        "dry_peek_deaths_per_round": 0.0352,
+        "mean_steps": 71.8088,
+        "peeks_per_round": 47.2156,
+        "atk_kills_per_round": 0.0156
+      },
+      "shortest_path_rush": {
+        "win_rate": 0.4504000000000001,
+        "ci95": [
+          0.25838,
+          0.64961
+        ],
+        "dry_peek_deaths_per_round": 1.0564,
+        "mean_steps": 10.7596,
+        "peeks_per_round": 0.0,
+        "atk_kills_per_round": 0.0136
+      },
+      "good_scripted": {
+        "win_rate": 0.8416,
+        "ci95": [
+          0.6967800000000001,
+          0.9508
+        ],
+        "dry_peek_deaths_per_round": 0.0,
+        "mean_steps": 16.1152,
+        "peeks_per_round": 7.6332,
+        "atk_kills_per_round": 0.6128
+      }
+    },
+    "aggressive_rusher": {
+      "random_valid": {
+        "win_rate": 0.014000000000000002,
+        "ci95": [
+          0.0068,
+          0.0228
+        ],
+        "dry_peek_deaths_per_round": 0.2412,
+        "mean_steps": 46.656,
+        "peeks_per_round": 21.7452,
+        "atk_kills_per_round": 0.1768
+      },
+      "shortest_path_rush": {
+        "win_rate": 0.7844,
+        "ci95": [
+          0.60558,
+          0.9336099999999999
+        ],
+        "dry_peek_deaths_per_round": 1.0396,
+        "mean_steps": 10.8352,
+        "peeks_per_round": 0.0,
+        "atk_kills_per_round": 0.0004
+      },
+      "good_scripted": {
+        "win_rate": 0.8072000000000001,
+        "ci95": [
+          0.65998,
+          0.93121
+        ],
+        "dry_peek_deaths_per_round": 0.0,
+        "mean_steps": 16.1332,
+        "peeks_per_round": 6.832,
+        "atk_kills_per_round": 0.6956
+      }
+    }
+  },
+  "models": {
+    "ppo_mlp_hmm": {
+      "camper": {
+        "eval_win_rate": 0.6032000000000001,
+        "eval_ci95": [
+          0.44073999999999997,
+          0.7536299999999999
+        ],
+        "interp_win_rate": 0.6960000000000001,
+        "interp_ci95": [
+          0.48876000000000003,
+          0.86
+        ],
+        "extrap_win_rate": 0.5104,
+        "extrap_ci95": [
+          0.27518,
+          0.72402
+        ],
+        "train_win_rate": 0.9133101851851851,
+        "generalization_gap": 0.31011018518518507,
+        "dry_peek_deaths_per_round": 0.7016,
+        "peeks_per_round": 8.5164,
+        "mean_steps": 23.8244,
+        "diff_vs_random": [
+          0.5996000000000001,
+          0.4343500000000001,
+          0.75122
+        ],
+        "diff_vs_rush": [
+          0.5376000000000001,
+          0.37040000000000006,
+          0.69441
+        ]
+      },
+      "patrol_and_peek": {
+        "eval_win_rate": 0.7864,
+        "eval_ci95": [
+          0.6803799999999999,
+          0.87481
+        ],
+        "interp_win_rate": 0.8464,
+        "interp_ci95": [
+          0.7119799999999998,
+          0.9431999999999999
+        ],
+        "extrap_win_rate": 0.7264000000000002,
+        "extrap_ci95": [
+          0.5680000000000001,
+          0.8687999999999999
+        ],
+        "train_win_rate": 0.8988425925925926,
+        "generalization_gap": 0.1124425925925926,
+        "dry_peek_deaths_per_round": 0.38639999999999997,
+        "peeks_per_round": 8.953199999999999,
+        "mean_steps": 22.93,
+        "diff_vs_random": [
+          0.7767999999999998,
+          0.6715900000000001,
+          0.8672
+        ],
+        "diff_vs_rush": [
+          0.336,
+          0.11236,
+          0.5568
+        ]
+      },
+      "aggressive_rusher": {
+        "eval_win_rate": 0.5336000000000001,
+        "eval_ci95": [
+          0.34439000000000003,
+          0.7044000000000001
+        ],
+        "interp_win_rate": 0.5544,
+        "interp_ci95": [
+          0.29598,
+          0.76962
+        ],
+        "extrap_win_rate": 0.5127999999999999,
+        "extrap_ci95": [
+          0.30238,
+          0.70402
+        ],
+        "train_win_rate": 0.6690972222222222,
+        "generalization_gap": 0.13549722222222216,
+        "dry_peek_deaths_per_round": 0.7508,
+        "peeks_per_round": 5.8027999999999995,
+        "mean_steps": 18.4816,
+        "diff_vs_random": [
+          0.5196000000000001,
+          0.33159999999999995,
+          0.6875999999999999
+        ],
+        "diff_vs_rush": [
+          -0.2508000000000001,
+          -0.47680999999999996,
+          -0.046760000000000225
+        ]
+      }
+    },
+    "ppo_mlp_nohmm": {
+      "camper": {
+        "eval_win_rate": 0.5664,
+        "eval_ci95": [
+          0.3891899999999999,
+          0.7339999999999998
+        ],
+        "interp_win_rate": 0.612,
+        "interp_ci95": [
+          0.39680000000000004,
+          0.82082
+        ],
+        "extrap_win_rate": 0.5208,
+        "extrap_ci95": [
+          0.27918,
+          0.7591999999999999
+        ],
+        "train_win_rate": 0.9730324074074075,
+        "generalization_gap": 0.40663240740740747,
+        "dry_peek_deaths_per_round": 0.788,
+        "peeks_per_round": 8.0056,
+        "mean_steps": 23.387999999999998,
+        "diff_vs_random": [
+          0.5628,
+          0.3864000000000001,
+          0.7303999999999999
+        ],
+        "diff_vs_rush": [
+          0.5008,
+          0.3184,
+          0.67321
+        ]
+      },
+      "patrol_and_peek": {
+        "eval_win_rate": 0.7911999999999999,
+        "eval_ci95": [
+          0.6779999999999999,
+          0.8848
+        ],
+        "interp_win_rate": 0.8416,
+        "interp_ci95": [
+          0.7008000000000001,
+          0.94082
+        ],
+        "extrap_win_rate": 0.7408,
+        "extrap_ci95": [
+          0.5584,
+          0.88322
+        ],
+        "train_win_rate": 0.8909722222222222,
+        "generalization_gap": 0.09977222222222226,
+        "dry_peek_deaths_per_round": 0.37520000000000003,
+        "peeks_per_round": 8.6,
+        "mean_steps": 22.597199999999997,
+        "diff_vs_random": [
+          0.7816000000000001,
+          0.66837,
+          0.8744099999999998
+        ],
+        "diff_vs_rush": [
+          0.34080000000000005,
+          0.11037000000000002,
+          0.5636099999999999
+        ]
+      },
+      "aggressive_rusher": {
+        "eval_win_rate": 0.42800000000000005,
+        "eval_ci95": [
+          0.25118999999999997,
+          0.6116799999999994
+        ],
+        "interp_win_rate": 0.41759999999999997,
+        "interp_ci95": [
+          0.19998000000000002,
+          0.6696199999999999
+        ],
+        "extrap_win_rate": 0.4384,
+        "extrap_ci95": [
+          0.21438000000000001,
+          0.696
+        ],
+        "train_win_rate": 0.6513888888888888,
+        "generalization_gap": 0.22338888888888875,
+        "dry_peek_deaths_per_round": 0.8704000000000001,
+        "peeks_per_round": 5.474,
+        "mean_steps": 17.657200000000003,
+        "diff_vs_random": [
+          0.414,
+          0.23599000000000003,
+          0.5973399999999992
+        ],
+        "diff_vs_rush": [
+          -0.35640000000000005,
+          -0.57043,
+          -0.1396
+        ]
+      }
+    },
+    "ppo_gru_hmm": {
+      "camper": {
+        "eval_win_rate": 0.5924,
+        "eval_ci95": [
+          0.40918000000000004,
+          0.75842
+        ],
+        "interp_win_rate": 0.6568,
+        "interp_ci95": [
+          0.43518,
+          0.8472
+        ],
+        "extrap_win_rate": 0.528,
+        "extrap_ci95": [
+          0.28556,
+          0.7784199999999999
+        ],
+        "train_win_rate": 0.9641203703703705,
+        "generalization_gap": 0.3717203703703704,
+        "dry_peek_deaths_per_round": 0.7899999999999999,
+        "peeks_per_round": 7.7492,
+        "mean_steps": 24.097199999999997,
+        "diff_vs_random": [
+          0.5888,
+          0.40557000000000004,
+          0.7564199999999999
+        ],
+        "diff_vs_rush": [
+          0.5268,
+          0.35436000000000006,
+          0.68961
+        ]
+      },
+      "patrol_and_peek": {
+        "eval_win_rate": 0.7684000000000001,
+        "eval_ci95": [
+          0.64639,
+          0.8668399999999997
+        ],
+        "interp_win_rate": 0.8136,
+        "interp_ci95": [
+          0.6647799999999999,
+          0.9312
+        ],
+        "extrap_win_rate": 0.7232,
+        "extrap_ci95": [
+          0.5424,
+          0.8824
+        ],
+        "train_win_rate": 0.8700231481481481,
+        "generalization_gap": 0.10162314814814799,
+        "dry_peek_deaths_per_round": 0.38480000000000003,
+        "peeks_per_round": 8.631599999999999,
+        "mean_steps": 22.811199999999996,
+        "diff_vs_random": [
+          0.7587999999999998,
+          0.6336,
+          0.8580099999999999
+        ],
+        "diff_vs_rush": [
+          0.318,
+          0.08036999999999998,
+          0.5472399999999998
+        ]
+      },
+      "aggressive_rusher": {
+        "eval_win_rate": 0.4684,
+        "eval_ci95": [
+          0.29837,
+          0.6424199999999999
+        ],
+        "interp_win_rate": 0.45120000000000005,
+        "interp_ci95": [
+          0.24076,
+          0.6856399999999997
+        ],
+        "extrap_win_rate": 0.48560000000000003,
+        "extrap_ci95": [
+          0.25360000000000005,
+          0.7215999999999998
+        ],
+        "train_win_rate": 0.6615740740740741,
+        "generalization_gap": 0.1931740740740741,
+        "dry_peek_deaths_per_round": 0.8452,
+        "peeks_per_round": 5.2016,
+        "mean_steps": 18.0948,
+        "diff_vs_random": [
+          0.45439999999999997,
+          0.27840000000000004,
+          0.62842
+        ],
+        "diff_vs_rush": [
+          -0.316,
+          -0.5328200000000001,
+          -0.1008
+        ]
+      }
+    },
+    "ppo_oracle": {
+      "camper": {
+        "eval_win_rate": 0.7644,
+        "eval_ci95": [
+          0.6528000000000002,
+          0.8672199999999999
+        ],
+        "interp_win_rate": 0.8024000000000001,
+        "interp_ci95": [
+          0.63518,
+          0.9336
+        ],
+        "extrap_win_rate": 0.7264000000000002,
+        "extrap_ci95": [
+          0.56154,
+          0.8736
+        ],
+        "train_win_rate": 0.9652777777777779,
+        "generalization_gap": 0.20087777777777793,
+        "dry_peek_deaths_per_round": 0.47479999999999994,
+        "peeks_per_round": 8.756,
+        "mean_steps": 22.462799999999998,
+        "diff_vs_random": [
+          0.7608000000000001,
+          0.6483900000000001,
+          0.8648199999999999
+        ],
+        "diff_vs_rush": [
+          0.6988,
+          0.5899799999999998,
+          0.8008100000000001
+        ]
+      },
+      "patrol_and_peek": {
+        "eval_win_rate": 0.8592,
+        "eval_ci95": [
+          0.7655999999999998,
+          0.932
+        ],
+        "interp_win_rate": 0.8911999999999999,
+        "interp_ci95": [
+          0.7487999999999999,
+          0.9783999999999999
+        ],
+        "extrap_win_rate": 0.8271999999999999,
+        "extrap_ci95": [
+          0.7143599999999999,
+          0.9248000000000001
+        ],
+        "train_win_rate": 0.9435185185185185,
+        "generalization_gap": 0.08431851851851857,
+        "dry_peek_deaths_per_round": 0.20999999999999996,
+        "peeks_per_round": 8.1816,
+        "mean_steps": 20.978,
+        "diff_vs_random": [
+          0.8495999999999998,
+          0.7579900000000002,
+          0.9224
+        ],
+        "diff_vs_rush": [
+          0.40880000000000005,
+          0.19913999999999998,
+          0.6156399999999999
+        ]
+      },
+      "aggressive_rusher": {
+        "eval_win_rate": 0.5376000000000001,
+        "eval_ci95": [
+          0.35118999999999995,
+          0.7288199999999999
+        ],
+        "interp_win_rate": 0.5296000000000001,
+        "interp_ci95": [
+          0.27515999999999996,
+          0.7696399999999998
+        ],
+        "extrap_win_rate": 0.5456,
+        "extrap_ci95": [
+          0.31198000000000004,
+          0.77042
+        ],
+        "train_win_rate": 0.6741898148148149,
+        "generalization_gap": 0.1365898148148148,
+        "dry_peek_deaths_per_round": 0.6856,
+        "peeks_per_round": 5.2828,
+        "mean_steps": 18.0192,
+        "diff_vs_random": [
+          0.5236000000000001,
+          0.33836,
+          0.7136299999999998
+        ],
+        "diff_vs_rush": [
+          -0.24679999999999996,
+          -0.47402,
+          -0.018390000000000063
+        ]
+      }
+    }
+  },
+  "learning_curves": {
+    "ppo_mlp_hmm": [
+      {
+        "seed": 11,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.005
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.025
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.08
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.355
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.43
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.51
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.695
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.735
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.735
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.79
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.78
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.82
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.845
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.825
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.825
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.845
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.895
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.885
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.94
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.92
+          }
+        ]
+      },
+      {
+        "seed": 22,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.005
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.015
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.15
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.39
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.475
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.615
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.76
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.835
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.855
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.885
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.91
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.945
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.945
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.95
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.955
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.965
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.945
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.965
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.965
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.945
+          }
+        ]
+      },
+      {
+        "seed": 33,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.0
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.02
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.095
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.265
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.315
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.505
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.585
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.64
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.715
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.77
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.74
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.78
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.88
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.88
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.85
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.885
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.88
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.87
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.84
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.92
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.92
+          }
+        ]
+      },
+      {
+        "seed": 44,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.035
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.05
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.245
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.45
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.665
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.73
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.835
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.8
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.89
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.88
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.835
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.875
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.89
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.9
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.93
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.87
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.905
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.9
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.935
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.935
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.925
+          }
+        ]
+      },
+      {
+        "seed": 55,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.0
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.01
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.005
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.05
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.24
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.325
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.39
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.57
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.67
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.725
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.7
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.745
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.72
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.795
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.77
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.82
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.86
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.825
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.79
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.86
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.85
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.815
+          }
+        ]
+      }
+    ],
+    "ppo_mlp_nohmm": [
+      {
+        "seed": 11,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.01
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.03
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.195
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.4
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.54
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.75
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.795
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.825
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.865
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.875
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.845
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.88
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.88
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.89
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.885
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.895
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.955
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.895
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.935
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.895
+          }
+        ]
+      },
+      {
+        "seed": 22,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.005
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.03
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.105
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.265
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.435
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.525
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.635
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.635
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.67
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.685
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.765
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.82
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.87
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.935
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.94
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.96
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.955
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.93
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.93
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.91
+          }
+        ]
+      },
+      {
+        "seed": 33,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.015
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.04
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.135
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.42
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.53
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.585
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.685
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.68
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.745
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.83
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.89
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.875
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.92
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.955
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.965
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.965
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.975
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.94
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.97
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.97
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.955
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.935
+          }
+        ]
+      },
+      {
+        "seed": 44,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.02
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.09
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.34
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.515
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.68
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.76
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.835
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.865
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.825
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.87
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.88
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.89
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.865
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.92
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.96
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.92
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.9
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.905
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.935
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.94
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.955
+          }
+        ]
+      },
+      {
+        "seed": 55,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.0
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.02
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.055
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.195
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.49
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.63
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.63
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.71
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.83
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.835
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.92
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.945
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.95
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.93
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.96
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.935
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.965
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.95
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.97
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.96
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.97
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.96
+          }
+        ]
+      }
+    ],
+    "ppo_gru_hmm": [
+      {
+        "seed": 11,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.005
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.07
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.14
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.185
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.26
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.47
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.58
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.73
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.86
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.865
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.825
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.875
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.88
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.905
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.9
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.905
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.895
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.91
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.94
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.955
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.97
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.965
+          }
+        ]
+      },
+      {
+        "seed": 22,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.0
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.03
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.085
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.18
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.165
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.315
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.425
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.535
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.595
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.7
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.785
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.805
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.845
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.855
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.86
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.86
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.89
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.89
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.89
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.89
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.92
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.92
+          }
+        ]
+      },
+      {
+        "seed": 33,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.0
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.015
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.05
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.1
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.205
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.305
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.445
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.555
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.695
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.71
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.775
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.815
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.86
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.91
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.895
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.875
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.935
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.95
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.94
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.965
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.955
+          }
+        ]
+      },
+      {
+        "seed": 44,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.015
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.05
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.12
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.265
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.39
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.49
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.57
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.68
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.7
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.805
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.885
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.935
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.91
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.935
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.905
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.885
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.925
+          }
+        ]
+      },
+      {
+        "seed": 55,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.0
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.0
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.0
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.025
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.19
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.355
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.48
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.49
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.585
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.665
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.57
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.67
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.715
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.785
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.72
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.77
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.82
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.785
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.815
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.9
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.87
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.88
+          }
+        ]
+      }
+    ],
+    "ppo_oracle": [
+      {
+        "seed": 11,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.02
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.055
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.275
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.415
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.535
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.715
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.825
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.83
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.9
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.905
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.965
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.965
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.97
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.955
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.985
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.985
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.98
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.985
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.985
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.98
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.975
+          }
+        ]
+      },
+      {
+        "seed": 22,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.01
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.035
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.135
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.45
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.59
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.66
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.795
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.835
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.88
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.895
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.905
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.935
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.92
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.93
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.975
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.935
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.98
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.96
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.945
+          }
+        ]
+      },
+      {
+        "seed": 33,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.0
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.035
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.065
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.17
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.37
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.445
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.635
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.66
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.69
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.71
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.78
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.88
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.845
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.82
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.83
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.845
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.89
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.915
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.92
+          }
+        ]
+      },
+      {
+        "seed": 44,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.02
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.11
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.26
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.43
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.66
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.745
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.825
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.78
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.81
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.875
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.875
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.865
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.93
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.935
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.91
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.93
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.94
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.92
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.955
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.965
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.95
+          }
+        ]
+      },
+      {
+        "seed": 55,
+        "curve": [
+          {
+            "timesteps": 16384.0,
+            "win_rate": 0.015
+          },
+          {
+            "timesteps": 32768.0,
+            "win_rate": 0.075
+          },
+          {
+            "timesteps": 49152.0,
+            "win_rate": 0.2
+          },
+          {
+            "timesteps": 65536.0,
+            "win_rate": 0.445
+          },
+          {
+            "timesteps": 81920.0,
+            "win_rate": 0.56
+          },
+          {
+            "timesteps": 98304.0,
+            "win_rate": 0.655
+          },
+          {
+            "timesteps": 114688.0,
+            "win_rate": 0.63
+          },
+          {
+            "timesteps": 131072.0,
+            "win_rate": 0.805
+          },
+          {
+            "timesteps": 147456.0,
+            "win_rate": 0.795
+          },
+          {
+            "timesteps": 163840.0,
+            "win_rate": 0.82
+          },
+          {
+            "timesteps": 180224.0,
+            "win_rate": 0.79
+          },
+          {
+            "timesteps": 196608.0,
+            "win_rate": 0.865
+          },
+          {
+            "timesteps": 212992.0,
+            "win_rate": 0.885
+          },
+          {
+            "timesteps": 229376.0,
+            "win_rate": 0.895
+          },
+          {
+            "timesteps": 245760.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 262144.0,
+            "win_rate": 0.955
+          },
+          {
+            "timesteps": 278528.0,
+            "win_rate": 0.925
+          },
+          {
+            "timesteps": 294912.0,
+            "win_rate": 0.95
+          },
+          {
+            "timesteps": 311296.0,
+            "win_rate": 0.955
+          },
+          {
+            "timesteps": 327680.0,
+            "win_rate": 0.96
+          },
+          {
+            "timesteps": 344064.0,
+            "win_rate": 0.95
+          },
+          {
+            "timesteps": 348160.0,
+            "win_rate": 0.925
+          }
+        ]
+      }
+    ]
+  }
+}
