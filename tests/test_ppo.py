@@ -2,31 +2,46 @@
 
 from __future__ import annotations
 
+import numpy as np
 import torch
 
 from mirage_pomdp.ppo import MaskedGRUActorCritic, MaskedMLPActorCritic
 
 
 def test_masked_mlp_and_oracle_never_sample_invalid_actions() -> None:
-    B, actor_dim, oracle_dim, num_actions, max_deg = 4, 566, 36, 36, 12
+    B, N, max_deg = 4, 162, 12
     own_slice = 14 + 4 * max_deg
+    tactical_dim = own_slice + 9 + 18
+    actor_dim = tactical_dim + 3 * N
+    oracle_dim = 36
+    num_actions = 3 * max_deg
     mask = torch.zeros((B, 2, num_actions), dtype=torch.bool)
     mask[:, :, 0] = True
     mask[:, :, 13] = True  # only action 0 and 13 valid
 
     ao = torch.randn(B, 2, actor_dim)
     oo = torch.randn(B, oracle_dim)
+    norm_c = np.random.randn(N, 3).astype(np.float32)
+    fvecs = np.random.randn(N, max_deg, 2).astype(np.float32)
+    vfov = (np.random.rand(N, max_deg, N) > 0.5).astype(np.float32)
+    nbrs = np.random.randint(-1, N, size=(N, max_deg), dtype=np.int64)
 
-    for orc_flag in (False, True):
+    configs = [
+        dict(oracle_actor=False),
+        dict(oracle_actor=True),
+        dict(oracle_actor=True, norm_centroids=norm_c, facing_vecs=fvecs, vis_fov=vfov, neighbors=nbrs),
+    ]
+    for cfg in configs:
         model = MaskedMLPActorCritic(
             actor_dim=actor_dim,
             oracle_dim=oracle_dim,
             num_actions=num_actions,
             hidden_dim=64,
-            oracle_actor=orc_flag,
             own_slice_dim=own_slice,
+            tactical_dim=tactical_dim,
+            **cfg,
         )
-        for _ in range(10):
+        for _ in range(5):
             act, logp, ent, val, _ = model.get_action_and_value(ao, oo, mask)
             assert act.shape == (B, 2)
             assert logp.shape == (B, 2)

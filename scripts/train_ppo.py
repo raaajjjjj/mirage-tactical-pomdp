@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import json
+import os
 import subprocess
 import sys
 import time
@@ -13,6 +15,8 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn as nn
+
+torch.set_num_threads(1)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -41,17 +45,20 @@ def get_git_commit(root: Path) -> str:
 @dataclass
 class PPOHyperparams:
     lr: float = 3e-4
-    ent_coef: float = 0.025
+    ent_coef: float = 0.020
+    ent_coef_end: float = 0.003
     vf_coef: float = 0.5
     clip_coef: float = 0.2
     gamma: float = 0.99
     gae_lambda: float = 0.95
     update_epochs: int = 4
     num_minibatches: int = 4
-    rollout_steps: int = 128
+    rollout_steps: int = 64
+    num_envs: int = 32
     hidden_dim: int = 192
     max_grad_norm: float = 0.5
-    total_timesteps: int = 300_000
+    total_timesteps: int = 500_000
+    eval_deterministic: bool = True
 
 
 class MixedTrainEnv:
@@ -124,10 +131,22 @@ def build_model(
     num_actions: int,
     max_deg: int,
     hidden_dim: int,
+    norm_centroids: np.ndarray | None = None,
+    facing_vecs: np.ndarray | None = None,
+    vis_fov: np.ndarray | None = None,
+    neighbors: np.ndarray | None = None,
+    dist_mat: np.ndarray | None = None,
 ) -> nn.Module:
     own_slice_dim = 14 + 4 * max_deg
+    tactical_dim = 14 + 4 * max_deg + 9 + 18
     if variant in ("ppo_mlp_hmm", "ppo_mlp_nohmm"):
-        return MaskedMLPActorCritic(actor_dim, oracle_dim, num_actions, hidden_dim=hidden_dim)
+        return MaskedMLPActorCritic(
+            actor_dim,
+            oracle_dim,
+            num_actions,
+            hidden_dim=hidden_dim,
+            tactical_dim=tactical_dim,
+        )
     if variant == "ppo_oracle":
         return MaskedMLPActorCritic(
             actor_dim,
@@ -136,9 +155,21 @@ def build_model(
             hidden_dim=hidden_dim,
             oracle_actor=True,
             own_slice_dim=own_slice_dim,
+            tactical_dim=tactical_dim,
+            norm_centroids=norm_centroids,
+            facing_vecs=facing_vecs,
+            vis_fov=vis_fov,
+            neighbors=neighbors,
+            dist_mat=dist_mat,
         )
     if variant == "ppo_gru_hmm":
-        return MaskedGRUActorCritic(actor_dim, oracle_dim, num_actions, hidden_dim=hidden_dim)
+        return MaskedGRUActorCritic(
+            actor_dim,
+            oracle_dim,
+            num_actions,
+            hidden_dim=hidden_dim,
+            tactical_dim=tactical_dim,
+        )
     raise ValueError(f"Unknown variant: {variant}")
 
 
@@ -155,10 +186,20 @@ def train_one_seed(
     use_hmm = variant != "ppo_mlp_nohmm"
     is_gru = variant == "ppo_gru_hmm"
 
-    B = 32
+    B = hp.num_envs
     env = MixedTrainEnv(graph, train_configs, num_envs=B, use_hmm=use_hmm, seed=seed)
     model = build_model(
-        variant, env.actor_obs_dim, env.oracle_obs_dim, env.num_actions, env.max_deg, hp.hidden_dim
+        variant,
+        env.actor_obs_dim,
+        env.oracle_obs_dim,
+        env.num_actions,
+        env.max_deg,
+        hp.hidden_dim,
+        norm_centroids=env.env_camper.norm_centroids,
+        facing_vecs=env.env_camper.facing_vecs,
+        vis_fov=graph.vis_fov,
+        neighbors=graph.neighbors,
+        dist_mat=graph.dist,
     ).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=hp.lr, eps=1e-5)
 
@@ -180,10 +221,13 @@ def train_one_seed(
 
     t0 = time.perf_counter()
     ep_wins_recent: list[float] = []
+    curve: list[dict[str, float]] = []
+    log_every = max(1, num_updates // 20)
 
     for update in range(1, num_updates + 1):
         frac = 1.0 - (update - 1.0) / float(num_updates)
         optimizer.param_groups[0]["lr"] = hp.lr * max(frac, 0.1)
+        cur_ent_coef = hp.ent_coef_end + (hp.ent_coef - hp.ent_coef_end) * frac
 
         init_hidden = hidden.detach().clone() if is_gru and hidden is not None else None
 
@@ -258,7 +302,7 @@ def train_one_seed(
                     pg_loss = (torch.max(pg1, pg2) * alive_m).sum() / denom
                     ent_loss = (ent * alive_m).sum() / denom
                     v_loss = 0.5 * ((new_val - returns[:, idx]) ** 2).mean()
-                    loss = pg_loss - hp.ent_coef * ent_loss + hp.vf_coef * v_loss
+                    loss = pg_loss - cur_ent_coef * ent_loss + hp.vf_coef * v_loss
 
                     optimizer.zero_grad()
                     loss.backward()
@@ -297,16 +341,24 @@ def train_one_seed(
                     pg_loss = (torch.max(pg1, pg2) * alive_m).sum() / denom
                     ent_loss = (ent * alive_m).sum() / denom
                     v_loss = 0.5 * ((new_val - flat_ret[mb]) ** 2).mean()
-                    loss = pg_loss - hp.ent_coef * ent_loss + hp.vf_coef * v_loss
+                    loss = pg_loss - cur_ent_coef * ent_loss + hp.vf_coef * v_loss
 
                     optimizer.zero_grad()
                     loss.backward()
                     nn.utils.clip_grad_norm_(model.parameters(), hp.max_grad_norm)
                     optimizer.step()
 
+        if update % log_every == 0 or update == num_updates:
+            wr_now = float(np.mean(ep_wins_recent[-200:])) if ep_wins_recent else 0.0
+            curve.append({"timesteps": float(update * T * B), "win_rate": wr_now})
+
     elapsed = time.perf_counter() - t0
     train_tail_wr = float(np.mean(ep_wins_recent[-200:])) if ep_wins_recent else 0.0
-    return model, {"train_sps": (num_updates * T * B) / max(elapsed, 1e-6), "tail_wr": train_tail_wr}
+    return model, {
+        "train_sps": (num_updates * T * B) / max(elapsed, 1e-6),
+        "tail_wr": train_tail_wr,
+        "curve": curve,
+    }
 
 
 @torch.no_grad()
@@ -385,45 +437,113 @@ def eval_ppo_model(
     }
 
 
+def _tune_job(task: tuple[int, dict, int, int, str]) -> dict:
+    idx, hp_dict, s_tr, s_tu, root_str = task
+    root = Path(root_str)
+    graph = MirageGraph.load(root / "data" / "mirage_graph.json")
+    train_cfgs = load_config_pool(root / "configs" / "train_configs.json")
+    tune_cfgs = load_config_pool(root / "configs" / "tune_configs.json")
+    hp = PPOHyperparams(**hp_dict)
+    dev = torch.device("cpu")
+    m, stats = train_one_seed(graph, train_cfgs, "ppo_mlp_hmm", hp, s_tr, dev)
+    rc = eval_ppo_model(
+        m, graph, tune_cfgs, "camper", [s_tu], 200, True, False, dev,
+        deterministic=hp.eval_deterministic,
+    )
+    rp = eval_ppo_model(
+        m, graph, tune_cfgs, "patrol_and_peek", [s_tu], 200, True, False, dev,
+        deterministic=hp.eval_deterministic,
+    )
+    return {
+        "idx": idx,
+        "s_tr": s_tr,
+        "c_mat": rc["win_matrix"][0].tolist(),
+        "p_mat": rp["win_matrix"][0].tolist(),
+        "dry": rc["dry_peek_deaths_per_round"],
+        "sps": stats["train_sps"],
+    }
+
+
+def _gate_seed_job(task: tuple[str, dict, int, int, str]) -> dict:
+    var, hp_dict, s_tr, s_ev, root_str = task
+    root = Path(root_str)
+    graph = MirageGraph.load(root / "data" / "mirage_graph.json")
+    train_cfgs = load_config_pool(root / "configs" / "train_configs.json")
+    eval_cfgs = load_config_pool(root / "configs" / "eval_configs.json")
+    hp = PPOHyperparams(**hp_dict)
+    dev = torch.device("cpu")
+    use_hmm = var != "ppo_mlp_nohmm"
+    is_gru = var == "ppo_gru_hmm"
+
+    m, stats = train_one_seed(graph, train_cfgs, var, hp, s_tr, dev)
+    ckpt_dir = root / "checkpoints"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    torch.save(m.state_dict(), ckpt_dir / f"{var}_seed{s_tr}.pt")
+
+    per_bot = {}
+    for bot in ("camper", "patrol_and_peek", "aggressive_rusher"):
+        er = eval_ppo_model(
+            m, graph, eval_cfgs, bot, [s_ev], 500, use_hmm, is_gru, dev,
+            deterministic=hp.eval_deterministic,
+        )
+        tr_r = eval_ppo_model(
+            m, graph, train_cfgs, bot, [s_ev], 200, use_hmm, is_gru, dev,
+            deterministic=hp.eval_deterministic,
+        )
+        per_bot[bot] = {
+            "eval_row": er["win_matrix"][0].tolist(),
+            "train_wr": float(np.mean(tr_r["win_matrix"][0])),
+            "dry": er["dry_peek_deaths_per_round"],
+            "peeks": er["peeks_per_round"],
+            "steps": er["mean_steps"],
+        }
+    return {
+        "var": var,
+        "s_tr": s_tr,
+        "s_ev": s_ev,
+        "tail_wr": stats["tail_wr"],
+        "train_sps": stats["train_sps"],
+        "curve": stats["curve"],
+        "per_bot": per_bot,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["tune", "gate"], default="tune")
-    parser.add_argument("--timesteps", type=int, default=300_000)
+    parser.add_argument("--timesteps", type=int, default=350_000)
+    parser.add_argument("--workers", type=int, default=min(6, os.cpu_count() or 4))
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parents[1]
     graph = MirageGraph.load(root / "data" / "mirage_graph.json")
-    train_cfgs = load_config_pool(root / "configs" / "train_configs.json")
-    tune_cfgs = load_config_pool(root / "configs" / "tune_configs.json")
     eval_cfgs = load_config_pool(root / "configs" / "eval_configs.json")
-    device = torch.device("cpu")
     git_sha = get_git_commit(root)
 
     if args.mode == "tune":
         # Fixed tuning budget <= 10 configs strictly on tune_configs and tune_seeds
         candidates = [
-            PPOHyperparams(lr=3e-4, ent_coef=0.015, hidden_dim=192, total_timesteps=args.timesteps),
-            PPOHyperparams(lr=3e-4, ent_coef=0.030, hidden_dim=192, total_timesteps=args.timesteps),
-            PPOHyperparams(lr=5e-4, ent_coef=0.020, hidden_dim=192, total_timesteps=args.timesteps),
-            PPOHyperparams(lr=2e-4, ent_coef=0.025, hidden_dim=256, total_timesteps=args.timesteps),
-            PPOHyperparams(lr=3e-4, ent_coef=0.040, hidden_dim=192, update_epochs=6, total_timesteps=args.timesteps),
-            PPOHyperparams(lr=4e-4, ent_coef=0.020, hidden_dim=128, rollout_steps=64, total_timesteps=args.timesteps),
+            PPOHyperparams(lr=3e-4, ent_coef=0.015, hidden_dim=192, total_timesteps=args.timesteps, eval_deterministic=False),
+            PPOHyperparams(lr=5e-4, ent_coef=0.015, hidden_dim=192, total_timesteps=args.timesteps, eval_deterministic=False),
+            PPOHyperparams(lr=3e-4, ent_coef=0.025, hidden_dim=192, total_timesteps=args.timesteps, eval_deterministic=False),
+            PPOHyperparams(lr=4e-4, ent_coef=0.015, hidden_dim=256, total_timesteps=args.timesteps, eval_deterministic=False),
+            PPOHyperparams(lr=3e-4, ent_coef=0.015, hidden_dim=192, total_timesteps=args.timesteps, eval_deterministic=True),
         ]
         assert len(candidates) <= 10
+        jobs = [
+            (idx, asdict(hp), s_tr, s_tu, str(root))
+            for idx, hp in enumerate(candidates)
+            for s_tr, s_tu in zip(TRAIN_SEEDS[:3], TUNE_SEEDS[:3])
+        ]
+        print(f"Tuning {len(candidates)} configs x 3 seeds = {len(jobs)} runs on {args.workers} workers...", flush=True)
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            results = list(pool.map(_tune_job, jobs))
+
         tune_out = []
         for idx, hp in enumerate(candidates):
-            camper_mats = []
-            patrol_mats = []
-            dry_list = []
-            for s_tr, s_tu in zip(TRAIN_SEEDS[:3], TUNE_SEEDS[:3]):
-                m, stats = train_one_seed(graph, train_cfgs, "ppo_mlp_hmm", hp, s_tr, device)
-                rc = eval_ppo_model(m, graph, tune_cfgs, "camper", [s_tu], 200, True, False, device)
-                rp = eval_ppo_model(m, graph, tune_cfgs, "patrol_and_peek", [s_tu], 200, True, False, device)
-                camper_mats.append(rc["win_matrix"][0])
-                patrol_mats.append(rp["win_matrix"][0])
-                dry_list.append(rc["dry_peek_deaths_per_round"])
-            c_wr = float(np.mean(camper_mats))
-            p_wr = float(np.mean(patrol_mats))
+            rows = [r for r in results if r["idx"] == idx]
+            c_wr = float(np.mean([r["c_mat"] for r in rows]))
+            p_wr = float(np.mean([r["p_mat"] for r in rows]))
             score = 0.5 * (c_wr + p_wr)
             entry = {
                 "idx": idx,
@@ -431,12 +551,12 @@ def main() -> None:
                 "tune_camper_wr": c_wr,
                 "tune_patrol_wr": p_wr,
                 "tune_mean_wr": score,
-                "tune_camper_dry_deaths": float(np.mean(dry_list)),
+                "tune_camper_dry_deaths": float(np.mean([r["dry"] for r in rows])),
             }
             tune_out.append(entry)
             print(
                 f"Tune {idx}: lr={hp.lr} ent={hp.ent_coef} H={hp.hidden_dim} ep={hp.update_epochs} -> "
-                f"camper={c_wr*100:.2f}% patrol={p_wr*100:.2f}% dry={entry['tune_camper_dry_deaths']:.3f}",
+                f"camper={c_wr*100:.2f}% patrol={p_wr*100:.2f}% mean={score*100:.2f}% dry={entry['tune_camper_dry_deaths']:.3f}",
                 flush=True,
             )
         best = max(tune_out, key=lambda x: x["tune_mean_wr"])
@@ -449,7 +569,7 @@ def main() -> None:
             ),
             encoding="utf-8",
         )
-        print(f"Best tune config #{best['idx']} saved to {out_p}")
+        print(f"Best tune config #{best['idx']} saved to {out_p}", flush=True)
         return
 
     # Final Phase-1 Gate training & evaluation across all 5 seeds
@@ -461,9 +581,10 @@ def main() -> None:
     else:
         hp = PPOHyperparams(total_timesteps=args.timesteps)
 
-    print(f"Running Phase-1 Gate | ENV_VERSION={ENV_VERSION} | git={git_sha[:8]} | hp={hp}", flush=True)
-    # Placeholder summary saved per-variant in outputs/phase1_gate_report.json
-    # (Full evaluation invoked separately or in this script)
+    print(
+        f"Running Phase-1 Gate | ENV_VERSION={ENV_VERSION} | git={git_sha[:8]} | workers={args.workers} | hp={hp}",
+        flush=True,
+    )
     from calibrate_baselines import eval_policy_on_pool
 
     baseline_cache = {}
@@ -492,51 +613,46 @@ def main() -> None:
             for bot, bd in baseline_cache.items()
         },
         "models": {},
+        "learning_curves": {},
     }
 
-    ckpt_dir = root / "checkpoints"
-    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    print(
+        f"\n=== Launching all {len(variants) * len(TRAIN_SEEDS)} Phase-1 Gate runs across {args.workers} workers ===",
+        flush=True,
+    )
+    all_jobs = [
+        (var, asdict(hp), s_tr, s_ev, str(root))
+        for var in variants
+        for s_tr, s_ev in zip(TRAIN_SEEDS, EVAL_SEEDS)
+    ]
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        all_outs = list(pool.map(_gate_seed_job, all_jobs))
 
     for var in variants:
-        use_hmm = var != "ppo_mlp_nohmm"
-        is_gru = var == "ppo_gru_hmm"
-        print(f"\n=== Training {var} across 5 seeds ===", flush=True)
-        models = []
-        for s_tr in TRAIN_SEEDS:
-            m, stats = train_one_seed(graph, train_cfgs, var, hp, s_tr, device)
-            models.append(m)
-            torch.save(m.state_dict(), ckpt_dir / f"{var}_seed{s_tr}.pt")
-            print(f"  seed={s_tr} tail_wr={stats['tail_wr']*100:.1f}% sps={stats['train_sps']:,.0f}", flush=True)
+        print(f"\n=== Results for {var} (5 seeds) ===", flush=True)
+        seed_outs = [sr for sr in all_outs if sr["var"] == var]
+
+        for sr in seed_outs:
+            print(
+                f"  seed={sr['s_tr']} tail_wr={sr['tail_wr']*100:.1f}% sps={sr['train_sps']:,.0f}",
+                flush=True,
+            )
+        gate_report["learning_curves"][var] = [
+            {"seed": sr["s_tr"], "curve": sr["curve"]} for sr in seed_outs
+        ]
 
         var_res = {}
         for bot in ("camper", "patrol_and_peek", "aggressive_rusher"):
-            # Pair seed_i trained model with EVAL_SEEDS[i] for 500 episodes per seed
-            eval_mats = []
-            dry_l, pk_l, st_l = [], [], []
-            for m, s_ev in zip(models, EVAL_SEEDS):
-                er = eval_ppo_model(
-                    m, graph, eval_cfgs, bot, [s_ev], 500, use_hmm, is_gru, device
-                )
-                eval_mats.append(er["win_matrix"][0])
-                dry_l.append(er["dry_peek_deaths_per_round"])
-                pk_l.append(er["peeks_per_round"])
-                st_l.append(er["mean_steps"])
-            win_mat = np.stack(eval_mats, axis=0)  # [5, 20]
+            win_mat = np.asarray([sr["per_bot"][bot]["eval_row"] for sr in seed_outs], dtype=np.float64)
             wr, lo, hi = two_way_bootstrap_ci(win_mat)
             wr_i, lo_i, hi_i = two_way_bootstrap_ci(win_mat[:, :n_interp])
             wr_e, lo_e, hi_e = two_way_bootstrap_ci(win_mat[:, n_interp:])
-
-            # Train-pool win rate for Generalization Gap (train - heldout)
-            train_mats = []
-            for m, s_ev in zip(models, EVAL_SEEDS):
-                tr_r = eval_ppo_model(
-                    m, graph, train_cfgs, bot, [s_ev], 200, use_hmm, is_gru, device
-                )
-                train_mats.append(tr_r["win_matrix"][0])
-            train_wr = float(np.mean(train_mats))
+            train_wr = float(np.mean([sr["per_bot"][bot]["train_wr"] for sr in seed_outs]))
             gen_gap = train_wr - wr
+            dry_l = [sr["per_bot"][bot]["dry"] for sr in seed_outs]
+            pk_l = [sr["per_bot"][bot]["peeks"] for sr in seed_outs]
+            st_l = [sr["per_bot"][bot]["steps"] for sr in seed_outs]
 
-            # Two-axis bootstrap difference vs Random and Rush baselines
             diff_rand = two_way_bootstrap_ci(win_mat - baseline_cache[bot]["random_valid"]["win_matrix"])
             diff_rush = two_way_bootstrap_ci(win_mat - baseline_cache[bot]["shortest_path_rush"]["win_matrix"])
 
@@ -565,7 +681,7 @@ def main() -> None:
 
     out_json = root / "outputs" / "phase1_gate_report.json"
     out_json.write_text(json.dumps(gate_report, indent=2), encoding="utf-8")
-    print(f"\nSaved {out_json}")
+    print(f"\nSaved {out_json}", flush=True)
 
 
 if __name__ == "__main__":
