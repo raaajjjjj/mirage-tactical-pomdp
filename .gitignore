@@ -12,3 +12,4 @@ wandb/
 *.npz
 .DS_Store
 Thumbs.db
+tools/export_graph/target/

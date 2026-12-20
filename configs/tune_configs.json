@@ -1,0 +1,374 @@
+[
+  {
+    "config_id": "tune_00",
+    "split": "tune",
+    "attacker_spawns": [
+      52,
+      66
+    ],
+    "defender_spawns": [
+      109,
+      107
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        85,
+        73,
+        86
+      ],
+      [
+        80,
+        87,
+        104
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "tune_01",
+    "split": "tune",
+    "attacker_spawns": [
+      49,
+      12
+    ],
+    "defender_spawns": [
+      68,
+      109
+    ],
+    "camper_facings": [
+      2,
+      0
+    ],
+    "patrol_routes": [
+      [
+        141,
+        157,
+        158
+      ],
+      [
+        109,
+        127,
+        141
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "tune_02",
+    "split": "tune",
+    "attacker_spawns": [
+      53,
+      64
+    ],
+    "defender_spawns": [
+      109,
+      101
+    ],
+    "camper_facings": [
+      0,
+      1
+    ],
+    "patrol_routes": [
+      [
+        73,
+        85,
+        118
+      ],
+      [
+        89,
+        85,
+        98
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "tune_03",
+    "split": "tune",
+    "attacker_spawns": [
+      63,
+      50
+    ],
+    "defender_spawns": [
+      102,
+      109
+    ],
+    "camper_facings": [
+      1,
+      0
+    ],
+    "patrol_routes": [
+      [
+        89,
+        85,
+        98
+      ],
+      [
+        86,
+        98,
+        118
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "tune_04",
+    "split": "tune",
+    "attacker_spawns": [
+      53,
+      93
+    ],
+    "defender_spawns": [
+      109,
+      102
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        127,
+        141,
+        152
+      ],
+      [
+        123,
+        136,
+        153
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "tune_05",
+    "split": "tune",
+    "attacker_spawns": [
+      50,
+      12
+    ],
+    "defender_spawns": [
+      24,
+      109
+    ],
+    "camper_facings": [
+      3,
+      0
+    ],
+    "patrol_routes": [
+      [
+        84,
+        96,
+        122
+      ],
+      [
+        73,
+        77,
+        90
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "tune_06",
+    "split": "tune",
+    "attacker_spawns": [
+      4,
+      94
+    ],
+    "defender_spawns": [
+      76,
+      102
+    ],
+    "camper_facings": [
+      0,
+      4
+    ],
+    "patrol_routes": [
+      [
+        73,
+        85,
+        97
+      ],
+      [
+        80,
+        102,
+        107
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "tune_07",
+    "split": "tune",
+    "attacker_spawns": [
+      67,
+      53
+    ],
+    "defender_spawns": [
+      68,
+      109
+    ],
+    "camper_facings": [
+      2,
+      0
+    ],
+    "patrol_routes": [
+      [
+        129,
+        136,
+        153
+      ],
+      [
+        77,
+        73,
+        86
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "tune_08",
+    "split": "tune",
+    "attacker_spawns": [
+      4,
+      32
+    ],
+    "defender_spawns": [
+      109,
+      123
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        127,
+        141,
+        152
+      ],
+      [
+        136,
+        135,
+        150
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "tune_09",
+    "split": "tune",
+    "attacker_spawns": [
+      51,
+      2
+    ],
+    "defender_spawns": [
+      150,
+      109
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        141,
+        134,
+        103
+      ],
+      [
+        73,
+        85,
+        97
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "tune_10",
+    "split": "tune",
+    "attacker_spawns": [
+      17,
+      50
+    ],
+    "defender_spawns": [
+      76,
+      80
+    ],
+    "camper_facings": [
+      0,
+      2
+    ],
+    "patrol_routes": [
+      [
+        109,
+        127,
+        134
+      ],
+      [
+        65,
+        68,
+        80
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "tune_11",
+    "split": "tune",
+    "attacker_spawns": [
+      93,
+      4
+    ],
+    "defender_spawns": [
+      68,
+      109
+    ],
+    "camper_facings": [
+      2,
+      0
+    ],
+    "patrol_routes": [
+      [
+        65,
+        84,
+        102
+      ],
+      [
+        133,
+        103,
+        128
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  }
+]

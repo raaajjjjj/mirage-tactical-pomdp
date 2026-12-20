@@ -1,0 +1,214 @@
+{
+  "sps_b32": 6406.726165532514,
+  "duel_params": {
+    "base_damage": 44.0,
+    "base_hit_prob": 0.85,
+    "holding_acc_mult": 1.2,
+    "peeking_acc_mult": 0.95,
+    "moving_acc_mult": 0.25,
+    "first_spot_dmg_mult": 1.35,
+    "dry_entry_vuln_mult": 1.5,
+    "peek_exposure_mult": 0.35,
+    "max_duel_range": 3200.0,
+    "min_dist_mult": 0.45,
+    "dmg_jitter_low": 0.9,
+    "dmg_jitter_high": 1.1
+  },
+  "results": {
+    "camper": {
+      "random_valid": {
+        "win_rate": 0.0092,
+        "ci95": [
+          0.0036,
+          0.0164
+        ],
+        "dry_peek_deaths_per_round": 0.0304,
+        "mean_steps": 71.808,
+        "peeks_per_round": 47.31,
+        "atk_kills_per_round": 0.0132,
+        "interp_win_rate": 0.0088,
+        "interp_ci95": [
+          0.0016,
+          0.02
+        ],
+        "extrap_win_rate": 0.0096,
+        "extrap_ci95": [
+          0.0024,
+          0.0184
+        ]
+      },
+      "shortest_path_rush": {
+        "win_rate": 0.2372,
+        "ci95": [
+          0.14118999999999998,
+          0.3456099999999999
+        ],
+        "dry_peek_deaths_per_round": 0.9944,
+        "mean_steps": 11.7232,
+        "peeks_per_round": 0.0,
+        "atk_kills_per_round": 0.0004,
+        "interp_win_rate": 0.308,
+        "interp_ci95": [
+          0.15353999999999998,
+          0.4808199999999999
+        ],
+        "extrap_win_rate": 0.1664,
+        "extrap_ci95": [
+          0.07120000000000001,
+          0.2856399999999997
+        ]
+      },
+      "good_scripted": {
+        "win_rate": 0.6932,
+        "ci95": [
+          0.55239,
+          0.8275999999999999
+        ],
+        "dry_peek_deaths_per_round": 0.0,
+        "mean_steps": 17.542,
+        "peeks_per_round": 7.604,
+        "atk_kills_per_round": 0.7244,
+        "interp_win_rate": 0.7272,
+        "interp_ci95": [
+          0.53598,
+          0.8888199999999998
+        ],
+        "extrap_win_rate": 0.6592,
+        "extrap_ci95": [
+          0.4304,
+          0.8648199999999999
+        ]
+      }
+    },
+    "patrol_and_peek": {
+      "random_valid": {
+        "win_rate": 0.014000000000000002,
+        "ci95": [
+          0.0076,
+          0.0212
+        ],
+        "dry_peek_deaths_per_round": 0.0156,
+        "mean_steps": 71.75,
+        "peeks_per_round": 47.32,
+        "atk_kills_per_round": 0.0128,
+        "interp_win_rate": 0.012800000000000002,
+        "interp_ci95": [
+          0.0048,
+          0.023200000000000002
+        ],
+        "extrap_win_rate": 0.015199999999999998,
+        "extrap_ci95": [
+          0.005600000000000001,
+          0.026399999999999996
+        ]
+      },
+      "shortest_path_rush": {
+        "win_rate": 0.6752000000000001,
+        "ci95": [
+          0.5036,
+          0.826
+        ],
+        "dry_peek_deaths_per_round": 0.3816,
+        "mean_steps": 11.1816,
+        "peeks_per_round": 0.0,
+        "atk_kills_per_round": 0.0772,
+        "interp_win_rate": 0.7504000000000001,
+        "interp_ci95": [
+          0.55192,
+          0.92962
+        ],
+        "extrap_win_rate": 0.6,
+        "extrap_ci95": [
+          0.3456,
+          0.8424599999999998
+        ]
+      },
+      "good_scripted": {
+        "win_rate": 0.8012,
+        "ci95": [
+          0.65236,
+          0.93
+        ],
+        "dry_peek_deaths_per_round": 0.0,
+        "mean_steps": 17.4912,
+        "peeks_per_round": 8.1344,
+        "atk_kills_per_round": 0.6468,
+        "interp_win_rate": 0.9336000000000001,
+        "interp_ci95": [
+          0.7936000000000001,
+          1.0
+        ],
+        "extrap_win_rate": 0.6688,
+        "extrap_ci95": [
+          0.44716000000000006,
+          0.8904000000000001
+        ]
+      }
+    },
+    "aggressive_rusher": {
+      "random_valid": {
+        "win_rate": 0.0148,
+        "ci95": [
+          0.0068,
+          0.023600000000000003
+        ],
+        "dry_peek_deaths_per_round": 0.23,
+        "mean_steps": 47.1144,
+        "peeks_per_round": 22.3408,
+        "atk_kills_per_round": 0.1748,
+        "interp_win_rate": 0.0152,
+        "interp_ci95": [
+          0.0048,
+          0.0288
+        ],
+        "extrap_win_rate": 0.0144,
+        "extrap_ci95": [
+          0.0032,
+          0.028000000000000004
+        ]
+      },
+      "shortest_path_rush": {
+        "win_rate": 0.7140000000000001,
+        "ci95": [
+          0.5239900000000001,
+          0.88521
+        ],
+        "dry_peek_deaths_per_round": 1.0632,
+        "mean_steps": 10.5616,
+        "peeks_per_round": 0.0,
+        "atk_kills_per_round": 0.006,
+        "interp_win_rate": 0.8815999999999999,
+        "interp_ci95": [
+          0.71274,
+          1.0
+        ],
+        "extrap_win_rate": 0.5464,
+        "extrap_ci95": [
+          0.25917999999999997,
+          0.82724
+        ]
+      },
+      "good_scripted": {
+        "win_rate": 0.8448,
+        "ci95": [
+          0.7023799999999998,
+          0.9571999999999999
+        ],
+        "dry_peek_deaths_per_round": 0.0,
+        "mean_steps": 16.7,
+        "peeks_per_round": 7.0556,
+        "atk_kills_per_round": 0.7288,
+        "interp_win_rate": 0.9880000000000001,
+        "interp_ci95": [
+          0.9591799999999998,
+          1.0
+        ],
+        "extrap_win_rate": 0.7016,
+        "extrap_ci95": [
+          0.4871799999999999,
+          0.91442
+        ]
+      }
+    }
+  }
+}

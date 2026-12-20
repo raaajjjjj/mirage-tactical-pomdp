@@ -1,0 +1,746 @@
+[
+  {
+    "config_id": "train_00",
+    "split": "train",
+    "attacker_spawns": [
+      63,
+      66
+    ],
+    "defender_spawns": [
+      97,
+      59
+    ],
+    "camper_facings": [
+      1,
+      0
+    ],
+    "patrol_routes": [
+      [
+        73,
+        85,
+        103
+      ],
+      [
+        134,
+        141,
+        152
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "train_01",
+    "split": "train",
+    "attacker_spawns": [
+      67,
+      63
+    ],
+    "defender_spawns": [
+      68,
+      156
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        89,
+        77,
+        97
+      ],
+      [
+        73,
+        85,
+        103
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "train_02",
+    "split": "train",
+    "attacker_spawns": [
+      12,
+      94
+    ],
+    "defender_spawns": [
+      156,
+      96
+    ],
+    "camper_facings": [
+      0,
+      1
+    ],
+    "patrol_routes": [
+      [
+        152,
+        158,
+        157
+      ],
+      [
+        135,
+        122,
+        140
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "train_03",
+    "split": "train",
+    "attacker_spawns": [
+      53,
+      13
+    ],
+    "defender_spawns": [
+      129,
+      73
+    ],
+    "camper_facings": [
+      0,
+      2
+    ],
+    "patrol_routes": [
+      [
+        108,
+        131,
+        129
+      ],
+      [
+        89,
+        85,
+        98
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "train_04",
+    "split": "train",
+    "attacker_spawns": [
+      16,
+      52
+    ],
+    "defender_spawns": [
+      73,
+      84
+    ],
+    "camper_facings": [
+      2,
+      2
+    ],
+    "patrol_routes": [
+      [
+        109,
+        97,
+        103
+      ],
+      [
+        122,
+        135,
+        149
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "train_05",
+    "split": "train",
+    "attacker_spawns": [
+      63,
+      16
+    ],
+    "defender_spawns": [
+      119,
+      97
+    ],
+    "camper_facings": [
+      0,
+      1
+    ],
+    "patrol_routes": [
+      [
+        70,
+        77,
+        89
+      ],
+      [
+        158,
+        152,
+        159
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "train_06",
+    "split": "train",
+    "attacker_spawns": [
+      93,
+      94
+    ],
+    "defender_spawns": [
+      97,
+      84
+    ],
+    "camper_facings": [
+      1,
+      4
+    ],
+    "patrol_routes": [
+      [
+        76,
+        73,
+        77
+      ],
+      [
+        87,
+        108,
+        110
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "train_07",
+    "split": "train",
+    "attacker_spawns": [
+      52,
+      32
+    ],
+    "defender_spawns": [
+      90,
+      73
+    ],
+    "camper_facings": [
+      1,
+      3
+    ],
+    "patrol_routes": [
+      [
+        157,
+        158,
+        152
+      ],
+      [
+        77,
+        89,
+        85
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "train_08",
+    "split": "train",
+    "attacker_spawns": [
+      13,
+      75
+    ],
+    "defender_spawns": [
+      156,
+      144
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        97,
+        103,
+        124
+      ],
+      [
+        68,
+        84,
+        102
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "train_09",
+    "split": "train",
+    "attacker_spawns": [
+      52,
+      51
+    ],
+    "defender_spawns": [
+      134,
+      124
+    ],
+    "camper_facings": [
+      2,
+      0
+    ],
+    "patrol_routes": [
+      [
+        89,
+        77,
+        97
+      ],
+      [
+        97,
+        103,
+        134
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "train_10",
+    "split": "train",
+    "attacker_spawns": [
+      5,
+      17
+    ],
+    "defender_spawns": [
+      154,
+      153
+    ],
+    "camper_facings": [
+      1,
+      0
+    ],
+    "patrol_routes": [
+      [
+        85,
+        97,
+        109
+      ],
+      [
+        119,
+        107,
+        122
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "train_11",
+    "split": "train",
+    "attacker_spawns": [
+      66,
+      51
+    ],
+    "defender_spawns": [
+      59,
+      141
+    ],
+    "camper_facings": [
+      0,
+      1
+    ],
+    "patrol_routes": [
+      [
+        135,
+        136,
+        149
+      ],
+      [
+        73,
+        86,
+        98
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "train_12",
+    "split": "train",
+    "attacker_spawns": [
+      13,
+      51
+    ],
+    "defender_spawns": [
+      89,
+      82
+    ],
+    "camper_facings": [
+      1,
+      0
+    ],
+    "patrol_routes": [
+      [
+        77,
+        89,
+        85
+      ],
+      [
+        108,
+        131,
+        129
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "train_13",
+    "split": "train",
+    "attacker_spawns": [
+      4,
+      2
+    ],
+    "defender_spawns": [
+      156,
+      133
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        87,
+        104,
+        129
+      ],
+      [
+        97,
+        127,
+        141
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "train_14",
+    "split": "train",
+    "attacker_spawns": [
+      4,
+      17
+    ],
+    "defender_spawns": [
+      70,
+      156
+    ],
+    "camper_facings": [
+      1,
+      0
+    ],
+    "patrol_routes": [
+      [
+        70,
+        77,
+        73
+      ],
+      [
+        141,
+        152,
+        159
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "train_15",
+    "split": "train",
+    "attacker_spawns": [
+      51,
+      16
+    ],
+    "defender_spawns": [
+      144,
+      157
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        122,
+        135,
+        149
+      ],
+      [
+        89,
+        77,
+        90
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "train_16",
+    "split": "train",
+    "attacker_spawns": [
+      63,
+      93
+    ],
+    "defender_spawns": [
+      127,
+      142
+    ],
+    "camper_facings": [
+      1,
+      0
+    ],
+    "patrol_routes": [
+      [
+        97,
+        103,
+        118
+      ],
+      [
+        141,
+        134,
+        139
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "train_17",
+    "split": "train",
+    "attacker_spawns": [
+      28,
+      12
+    ],
+    "defender_spawns": [
+      80,
+      77
+    ],
+    "camper_facings": [
+      4,
+      0
+    ],
+    "patrol_routes": [
+      [
+        135,
+        122,
+        140
+      ],
+      [
+        98,
+        128,
+        142
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "train_18",
+    "split": "train",
+    "attacker_spawns": [
+      53,
+      94
+    ],
+    "defender_spawns": [
+      97,
+      157
+    ],
+    "camper_facings": [
+      5,
+      0
+    ],
+    "patrol_routes": [
+      [
+        89,
+        85,
+        98
+      ],
+      [
+        134,
+        139,
+        133
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "train_19",
+    "split": "train",
+    "attacker_spawns": [
+      63,
+      2
+    ],
+    "defender_spawns": [
+      48,
+      73
+    ],
+    "camper_facings": [
+      0,
+      2
+    ],
+    "patrol_routes": [
+      [
+        122,
+        135,
+        144
+      ],
+      [
+        141,
+        152,
+        156
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "train_20",
+    "split": "train",
+    "attacker_spawns": [
+      32,
+      51
+    ],
+    "defender_spawns": [
+      157,
+      136
+    ],
+    "camper_facings": [
+      0,
+      0
+    ],
+    "patrol_routes": [
+      [
+        133,
+        139,
+        134
+      ],
+      [
+        45,
+        68,
+        80
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "train_21",
+    "split": "train",
+    "attacker_spawns": [
+      75,
+      4
+    ],
+    "defender_spawns": [
+      108,
+      73
+    ],
+    "camper_facings": [
+      2,
+      2
+    ],
+    "patrol_routes": [
+      [
+        127,
+        141,
+        156
+      ],
+      [
+        85,
+        103,
+        124
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  },
+  {
+    "config_id": "train_22",
+    "split": "train",
+    "attacker_spawns": [
+      12,
+      66
+    ],
+    "defender_spawns": [
+      89,
+      45
+    ],
+    "camper_facings": [
+      1,
+      3
+    ],
+    "patrol_routes": [
+      [
+        70,
+        77,
+        97
+      ],
+      [
+        135,
+        122,
+        140
+      ]
+    ],
+    "patrol_interval": 3,
+    "peek_duration": 3,
+    "reaction_delay": 1
+  },
+  {
+    "config_id": "train_23",
+    "split": "train",
+    "attacker_spawns": [
+      75,
+      67
+    ],
+    "defender_spawns": [
+      156,
+      85
+    ],
+    "camper_facings": [
+      0,
+      5
+    ],
+    "patrol_routes": [
+      [
+        136,
+        129,
+        131
+      ],
+      [
+        77,
+        73,
+        85
+      ]
+    ],
+    "patrol_interval": 5,
+    "peek_duration": 5,
+    "reaction_delay": 3
+  }
+]

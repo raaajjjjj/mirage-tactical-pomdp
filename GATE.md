@@ -56,7 +56,7 @@ Reported alongside the Phase-1 Gate results (not required for PASS):
 - **Generalization gap:** `train_configs` win rate minus `eval_configs` win rate.
 - **Unseen archetype robustness test:** Evaluation against **one defender archetype excluded from training**, such as an `aggressive_rusher` bot.
 - **Architecture:** Partial-obs **MLP** actor vs. **GRU** actor.
-- **Belief representation:** With vs. without **exact HMM filter** belief over the 155-cell Mirage graph (transitions derived from navmesh adjacency; no pretrained pro-demo `BeliefGRU` weights due to domain shift).
+- **Belief representation:** With vs. without **exact HMM filter** belief over the 162-cell Mirage graph (transitions derived from navmesh adjacency; no pretrained pro-demo `BeliefGRU` weights due to domain shift).
 - **Throughput:** Vectorized raw environment throughput (`>= 5,000` SPS target across 16–32 environments).
 
 ## 5. Tuning Budget & Reporting Integrity
@@ -68,6 +68,6 @@ Reported alongside the Phase-1 Gate results (not required for PASS):
 ## 6. Execution Order
 
 1. Commit strengthened `GATE.md` (**this milestone**).
-2. Export `mirage_graph.json` (`155` centroids, adjacency `<= MAX_DEG`, `dist`, precomputed `vis_fov[155, MAX_DEG, 155]`, A/B site cell IDs) from `cs2-hidden-enemy-belief`.
+2. Export `mirage_graph.json` (`162` connected walkable centroids from `de_mirage.nav`, adjacency `<= MAX_DEG=12`, `dist`, precomputed `vis_fov[162, 12, 162]`, A/B site cell IDs).
 3. Implement vectorized 2v2 environment, fixed `configs/{train,tune,eval}_configs.json`, and unit tests (`action masking`, `FOV visibility`, `duel math`) + SPS benchmark (`>= 5,000` SPS).
 4. Implement `Random-valid`, `Shortest-Path Rush`, and `Good Scripted Attacker` + `camper`, `patrol-and-peek`, and `aggressive_rusher` defender bots; calibrate until `Shortest-Path Rush` sits around ~15–35% vs. `camper`, and record baseline win rates before starting PPO training.
