@@ -66,3 +66,40 @@ def test_masked_gru_sequence_and_reset() -> None:
     assert ent.shape == (T, B, 2)
     assert val.shape == (T, B)
     assert torch.isfinite(lp).all() and torch.isfinite(val).all()
+
+
+def test_masked_mlp_v2_symmetric_dims_and_oracle_offsets() -> None:
+    B, N, max_deg = 3, 162, 12
+    tactical_dim = 18 + 4 * max_deg + 9 + 18  # 93
+    actor_dim = tactical_dim + 3 * N  # 579
+    oracle_dim = 40
+    num_actions = 3 * max_deg
+    mask = torch.zeros((B, 2, num_actions), dtype=torch.bool)
+    mask[:, :, 5] = True
+
+    ao = torch.randn(B, 2, actor_dim)
+    oo = torch.randn(B, oracle_dim)
+    norm_c = np.random.randn(N, 3).astype(np.float32)
+    fvecs = np.random.randn(N, max_deg, 2).astype(np.float32)
+    vfov = (np.random.rand(N, max_deg, N) > 0.5).astype(np.float32)
+    nbrs = np.random.randint(-1, N, size=(N, max_deg), dtype=np.int64)
+
+    for oracle_actor in (False, True):
+        model = MaskedMLPActorCritic(
+            actor_dim=actor_dim,
+            oracle_dim=oracle_dim,
+            num_actions=num_actions,
+            hidden_dim=64,
+            own_slice_dim=18 + 4 * max_deg,
+            tactical_dim=tactical_dim,
+            enemy_offsets=(24, 32),
+            oracle_actor=oracle_actor,
+            norm_centroids=norm_c if oracle_actor else None,
+            facing_vecs=fvecs if oracle_actor else None,
+            vis_fov=vfov if oracle_actor else None,
+            neighbors=nbrs if oracle_actor else None,
+        )
+        act, logp, ent, val, _ = model.get_action_and_value(ao, oo, mask)
+        assert act.shape == (B, 2) and torch.all(act == 5)
+        assert logp.shape == (B, 2) and ent.shape == (B, 2) and val.shape == (B,)
+        assert torch.isfinite(val).all()

@@ -48,11 +48,29 @@ Trained strictly inside synthetic `train_configs` rollouts (`1,600` mixed episod
 
 ![Stage 2A Belief Comparison](outputs/belief_comparison.png)
 
+## Phase-2 Symmetric Post-Plant & Anchored League (`env-v0.2.0`, `400k` Timesteps)
+
+Pre-registered rules and evaluation protocol in [`ENV_SPEC_v0.2.md`](ENV_SPEC_v0.2.md) and [`GATE_PHASE2.md`](GATE_PHASE2.md), calibrated on `calib_configs` (`fuse_ticks=10`, `defuse_ticks=6`, simultaneous stepping, `18/18` `±20%` sensitivity cells strictly ordered) and frozen/tagged as [`env-v0.2.0`](https://github.com/raaajjjjj/mirage-tactical-pomdp/releases/tag/env-v0.2.0) before training. Evaluated on `20` held-out `eval_configs` × `5` seeds × `500` eps:
+
+| Attacker \ Defender | Camper `[95% CI]` | Patrol & Peek `[95% CI]` | `PPO-Def Gen1` `[95% CI]` | Aggr. Rusher (OOD) `[95% CI]` |
+|---|---:|---:|---:|---:|
+| `Random-Valid` | `0.4%` `[0.0, 0.8]` | `0.9%` `[0.3, 1.6]` | `0.4%` `[0.1, 0.8]` | `1.4%` `[0.6, 2.4]` |
+| `Shortest-Path Rush` | `3.4%` `[1.0, 6.2]` | `60.4%` `[40.5, 80.0]` | `18.0%` `[10.3, 26.6]` | `85.4%` `[70.6, 99.7]` |
+| `PPO-Atk Gen0` | `56.6%` `[41.0, 71.6]` | `86.2%` `[79.0, 92.5]` | `47.0%` `[37.0, 57.0]` | `64.1%` `[52.2, 76.5]` |
+| **`PPO-Atk Gen2 (League)`** | **`73.7%`** `[60.3, 87.2]` | **`89.7%`** `[82.8, 94.6]` | **`91.9%`** `[84.4, 97.8]` | `63.6%` `[48.7, 77.3]` |
+| `Good Scripted` | `73.2%` `[56.8, 87.7]` | `78.6%` `[62.5, 92.2]` | `81.2%` `[68.4, 91.4]` | `87.6%` `[75.4, 97.5]` |
+| `PPO-Oracle (Upper)` | `63.9%` `[46.3, 79.6]` | `85.6%` `[78.0, 91.5]` | `58.6%` `[40.8, 75.8]` | `73.6%` `[56.1, 89.0]` |
+
+- **What Worked (League Attacker PASS):** Anchored self-play (`PPO-Atk Gen2`) improved held-out attacker WR across all training/eval defenders — beating `Random-Valid` (`+73.28%`), `Shortest-Path Rush` (`+70.32%`) vs. `camper`, cutting dry-peek deaths by `67.8%` (`0.443` vs. `1.374` / round), cutting `train − eval` camper overfitting from `+39.0%` (`Gen 0`) to `+24.0%`, and lifting WR against `PPO-Def Gen1` from `47.0%` (`Gen 0`) to `91.9%` (`+44.88%` `[+33.96, +57.00]`).
+- **Honest Negative Result (`Phase-2 Gate PASS: False`):** `PPO-Def Gen1` crushed `PPO-Atk Gen0` (`53.0%` Def WR vs. `13.8%` `patrol_and_peek`, `+39.20%` `[+27.56, +50.04]`) and held `Shortest-Path Rush` to `18.0%` plant/win rate, **but failed to beat scripted defenders against `Good Scripted`** (`18.8%` vs. `26.8%` `camper`, diff `-8.08% [-20.12, +0.76]`, and `21.4%` `patrol`, diff `-2.64% [-21.44, +15.48]`). Across all matchups, `PPO-Def Gen1` had `0%` post-plant defuse completions (`def|pl = 0%`, vs. `61%` scripted `camper` retake vs. `Rush`), winning solely by denying pre-plant entries rather than completing 6 consecutive contiguous `MODE_HOLDING` ticks on the bomb, and then got exploited back to `91.9%` by `PPO-Atk Gen2`. Both `Gen 0` and `Gen 2` also remained below `Shortest-Path Rush` against held-out OOD `aggressive_rusher` (`63.6%` vs. `85.4%`).
+
+![Phase-2 League Results](outputs/phase2_league_results.png)
+
 ## Scope & Commands
 - **Graph & Visibility:** `data/mirage_graph.json` with `162` navmesh centroids, bounded-degree adjacency (`<= 12`), pairwise distances, precomputed `vis_fov[162, 12, 162]`, and A/B site cell IDs.
 - **Agents:** 2 learned parameter-shared Attackers vs. 2 scripted Defenders (`camper`, `patrol-and-peek`; plus held-out `aggressive_rusher` robustness bot) with masked discrete actions (`move_k`, `hold_k`, `peek_k`).
 - **Belief Baseline:** Exact discrete HMM filter over the 162-cell graph (no pretrained pro-demo `BeliefGRU`, avoiding domain shift).
-- **Pre-registered Evaluation:** See [`GATE.md`](GATE.md) and [`ENV_SPEC.md`](ENV_SPEC.md).
+- **Pre-registered Evaluation:** See [`GATE.md`](GATE.md), [`ENV_SPEC.md`](ENV_SPEC.md), [`GATE_PHASE2.md`](GATE_PHASE2.md), and [`ENV_SPEC_v0.2.md`](ENV_SPEC_v0.2.md).
 
 ```powershell
 pytest -v
@@ -61,4 +79,8 @@ python scripts/train_ppo.py --mode tune --timesteps 350000 --workers 6
 python scripts/train_ppo.py --mode gate --timesteps 350000 --workers 6
 python scripts/plot_gate_results.py
 python scripts/train_and_eval_belief.py
+python scripts/calibrate_v2.py
+python scripts/train_phase2_league.py --mode tune --timesteps 350000 --workers 6
+python scripts/train_phase2_league.py --mode league --timesteps 400000 --workers 5
+python scripts/plot_phase2_league.py
 ```

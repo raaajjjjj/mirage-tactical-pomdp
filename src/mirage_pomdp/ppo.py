@@ -26,6 +26,7 @@ class MaskedMLPActorCritic(nn.Module):
         oracle_actor: bool = False,
         own_slice_dim: int = 62,
         tactical_dim: int = 89,
+        enemy_offsets: tuple[int, int] = (20, 28),
         norm_centroids: np.ndarray | None = None,
         facing_vecs: np.ndarray | None = None,
         vis_fov: np.ndarray | None = None,
@@ -36,6 +37,7 @@ class MaskedMLPActorCritic(nn.Module):
         self.oracle_actor = oracle_actor
         self.own_slice_dim = own_slice_dim
         self.tactical_dim = tactical_dim
+        self.enemy_offsets = (int(enemy_offsets[0]), int(enemy_offsets[1]))
         self.has_graph_oracle = bool(
             oracle_actor
             and norm_centroids is not None
@@ -102,13 +104,12 @@ class MaskedMLPActorCritic(nn.Module):
             layer_init(nn.Linear(hidden_dim, 1), std=1.0),
         )
 
-    @staticmethod
-    def _ego_oracle_features(actor_obs: torch.Tensor, oracle_obs: torch.Tensor) -> torch.Tensor:
-        """Convert omniscient oracle_obs into translation-invariant relative defender features."""
+    def _ego_oracle_features(self, actor_obs: torch.Tensor, oracle_obs: torch.Tensor) -> torch.Tensor:
+        """Convert omniscient oracle_obs into translation-invariant relative opponent features."""
         own_pos = actor_obs[..., :3]  # [..., 2, 3]
         orc_exp = oracle_obs.unsqueeze(-2).expand(*own_pos.shape[:-1], oracle_obs.shape[-1])
         feats = []
-        for off in (20, 28):
+        for off in self.enemy_offsets:
             d_pos = orc_exp[..., off : off + 3]
             d_fvec = orc_exp[..., off + 3 : off + 5]
             d_hp = orc_exp[..., off + 5 : off + 6]
@@ -144,7 +145,7 @@ class MaskedMLPActorCritic(nn.Module):
 
         true_fov = torch.zeros((M, N), dtype=actor_obs.dtype, device=actor_obs.device)
         in_fov_flags = []
-        for off in (20, 28):
+        for off in self.enemy_offsets:
             d_pos = orc_flat[:, off : off + 3]
             d_cell = torch.argmin(torch.cdist(d_pos, self.norm_centroids_buf), dim=-1)
             d_fvec = orc_flat[:, off + 3 : off + 5]
