@@ -29,6 +29,25 @@ Pre-registered criteria in [`GATE.md`](GATE.md) evaluated once on `eval_seeds=[1
 
 ![Phase-1 Gate Results](outputs/phase1_gate_results.png)
 
+## Stage 2A — In-Sim Learned Belief vs. Exact 162-Cell Graph HMM (`env-v0.1.0`)
+
+Trained strictly inside synthetic `train_configs` rollouts (`1,600` mixed episodes; `31,393` valid unseen-defender ticks) with the `hmm_belief` slot stripped (`extract_belief_inputs`, verified zero-leakage invariant via `tests/test_belief.py`) and evaluated strictly on **unseen living defenders** (`~team_vis`) across `eval_configs` × `5 EVAL_SEEDS`:
+
+| Model | Camper NLL `[95% CI]` (ECE / Top-5) | Patrol NLL `[95% CI]` (ECE / Top-5) | Aggressive Rusher (Unseen) `[95% CI]` | CPU B=32 SPS |
+|---|---|---|---|---:|
+| `UniformUnseen` | `5.0375` `[5.034, 5.040]` (`0.00000` / `4.8%`) | `5.0355` `[5.032, 5.039]` (`0.00000` / `1.1%`) | **`5.0411`** `[5.038, 5.044]` (`0.00000` / `5.4%`) | — |
+| `ExactGraphHMM (Smoothed, eps=0.01)` | `4.1567` `[4.021, 4.301]` (`0.00204` / `10.3%`) | `4.2476` `[4.156, 4.341]` (`0.00093` / `19.1%`) | `6.0748` `[5.779, 6.264]` (`0.00662` / `7.9%`) | — |
+| `InSimBeliefMLP` (3 seeds) | `4.4496` `[4.168, 4.747]` (`0.00123` / `8.3%`) | `4.4502` `[4.243, 4.654]` (`0.00278` / **`35.4%`**) | `5.8675` `[5.745, 5.919]` (`0.00740` / `6.4%`) | `65,273` |
+| `InSimBeliefGRU` (3 seeds) | `4.4432` `[4.165, 4.736]` (`0.00124` / `8.4%`) | `4.4294` `[4.237, 4.625]` (`0.00277` / `33.3%`) | `5.8668` `[5.740, 5.920]` (`0.00733` / `6.7%`) | `30,653` |
+| **`ResidualGraphBelief` (HMM + Net)** | **`4.1256`** `[3.911, 4.359]` (`0.00113` / **`26.3%`**) | **`4.2117`** `[4.063, 4.367]` (`0.00149` / `22.4%`) | `6.4981` `[6.161, 6.705]` (`0.00805` / `11.1%`) | **`71,720`** |
+
+- **Honest Takeaways (Why Not Run a 40-min RL Re-Gate Yet):**
+  - Pure standalone `InSimBeliefMLP/GRU` memorized the `24` training configurations (`train_nll ~3.62`, `gen_gap ~+0.84`), statistically losing to `ExactGraphHMM` on unseen Camper NLL (`dHMM = +0.305` / `+0.298` nats) even while lifting Patrol `Top-5 Hit` (`19.1% -> 35.4%`).
+  - Anchoring learned corrections atop the exact Markov filter (`ResidualGraphBelief`) achieved the best point NLL (`4.1256` Camper, `4.2117` Patrol) and boosted Camper `Top-5 Hit` (`10.3% -> 26.3%`), with 95% two-axis CIs vs. HMM spanning zero (`dHMM = -0.0293 [-0.135, +0.076]` Camper, `-0.0375 [-0.136, +0.063]` Patrol).
+  - **OOD Distribution-Shift Failure:** Against unseen `aggressive_rusher` defenders leaving CT/site priors toward T-spawn, every site-anchored model scored worse than `UniformUnseen` (`5.0411` vs. `5.87–6.50`), motivating **Step 2 (`env-v0.2.0` post-plant retake + diverse self-play)** before re-gating PPO with a learned belief filter.
+
+![Stage 2A Belief Comparison](outputs/belief_comparison.png)
+
 ## Scope & Commands
 - **Graph & Visibility:** `data/mirage_graph.json` with `162` navmesh centroids, bounded-degree adjacency (`<= 12`), pairwise distances, precomputed `vis_fov[162, 12, 162]`, and A/B site cell IDs.
 - **Agents:** 2 learned parameter-shared Attackers vs. 2 scripted Defenders (`camper`, `patrol-and-peek`; plus held-out `aggressive_rusher` robustness bot) with masked discrete actions (`move_k`, `hold_k`, `peek_k`).
@@ -41,4 +60,5 @@ python scripts/calibrate_baselines.py
 python scripts/train_ppo.py --mode tune --timesteps 350000 --workers 6
 python scripts/train_ppo.py --mode gate --timesteps 350000 --workers 6
 python scripts/plot_gate_results.py
+python scripts/train_and_eval_belief.py
 ```
