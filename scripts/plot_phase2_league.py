@@ -30,20 +30,21 @@ def main() -> None:
         ("camper", "Camper"),
         ("patrol_and_peek", "Patrol &\nPeek"),
         ("ppo_def_gen1", "PPO-Def\nGen1"),
+        ("ppo_def_gen3", "PPO-Def\nGen3"),
         ("aggressive_rusher", "Aggr. Rusher\n(OOD)"),
     ]
 
     # Build Markdown summary report directly from JSON
     lines = [
-        "# Phase-2 League Evaluation Report (`env-v0.2.0`)",
+        "# Phase-2 League Evaluation Report (`env-v0.2.1`)",
         "",
-        f"- **Env Version:** `{report['env_version']}` (`fuse_ticks=10`, `defuse_ticks=6`, simultaneous stepping)",
+        f"- **Env Version:** `{report['env_version']}` (`fuse_ticks=16`, `defuse_ticks=5`, halfway checkpoint, simultaneous stepping)",
         f"- **Git Commit:** `{report['git_commit'][:8]}`",
         f"- **Phase-2 Gate PASS:** `{report['phase2_pass']}`",
         "",
         "## Round-Robin Cross-Play Matrix (Held-Out `eval_configs` × 5 Seeds × 500 Eps)",
         "",
-        "| Attacker \\ Defender | " + " | ".join(dlabel for _, dlabel in def_order) + " |",
+        "| Attacker \\ Defender | " + " | ".join(dlabel.replace("\n", " ") for _, dlabel in def_order) + " |",
         "|---|" + "|".join("---" for _ in def_order) + "|",
     ]
     for ak, alabel in atk_order:
@@ -67,7 +68,7 @@ def main() -> None:
         for dk, dlabel in def_order:
             c = mat[ak][dk]
             lines.append(
-                f"- `{ak}` vs `{dk}` ({dlabel}): Eval **{c['atk_win_rate']*100:.2f}%** "
+                f"- `{ak}` vs `{dk}` ({dlabel.replace(chr(10), ' ')}): Eval **{c['atk_win_rate']*100:.2f}%** "
                 f"(Interp {c['interp_atk_wr']*100:.1f}%, Extrap {c['extrap_atk_wr']*100:.1f}%), "
                 f"Train {c.get('train_atk_wr', 0.0)*100:.1f}%, GenGap {c.get('gen_gap', 0.0)*100:+.1f}%, "
                 f"Dry/rd {c['atk_dry_deaths_per_round']:.3f}, Peeks/rd {c['atk_peeks_per_round']:.2f}"
@@ -110,7 +111,7 @@ def main() -> None:
     def_bars = [
         ("camper", "Camper (Scripted)", "#64748b"),
         ("patrol_and_peek", "Patrol & Peek", "#059669"),
-        ("ppo_def_gen1", "PPO-Def Gen1 (League)", "#2563eb"),
+        ("ppo_def_gen3", "PPO-Def Gen3 (League)", "#2563eb"),
     ]
     x = np.arange(len(matchups))
     w = 0.25

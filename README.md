@@ -48,23 +48,40 @@ Trained strictly inside synthetic `train_configs` rollouts (`1,600` mixed episod
 
 ![Stage 2A Belief Comparison](outputs/belief_comparison.png)
 
-## Phase-2 Symmetric Post-Plant & Anchored League (`env-v0.2.0`, `400k` Timesteps)
+## Phase-2 Symmetric Post-Plant & Anchored League (`env-v0.2.1`, `380k` Base / `192k` Retake Pre-Drill)
 
-Pre-registered rules and evaluation protocol in [`ENV_SPEC_v0.2.md`](ENV_SPEC_v0.2.md) and [`GATE_PHASE2.md`](GATE_PHASE2.md), calibrated on `calib_configs` (`fuse_ticks=10`, `defuse_ticks=6`, simultaneous stepping, `18/18` `±20%` sensitivity cells strictly ordered) and frozen/tagged as [`env-v0.2.0`](https://github.com/raaajjjjj/mirage-tactical-pomdp/releases/tag/env-v0.2.0) before training. Evaluated on `20` held-out `eval_configs` × `5` seeds × `500` eps:
+Pre-registered rules and evaluation protocol in [`ENV_SPEC_v0.2.md`](ENV_SPEC_v0.2.md) and [`GATE_PHASE2.md`](GATE_PHASE2.md), calibrated on `calib_configs` (`fuse_ticks=16`, `defuse_ticks=5`, Valorant-style halfway defuse checkpoint, simultaneous stepping, `18/18` `±20%` sensitivity cells strictly ordered) and frozen/tagged as [`env-v0.2.1`](https://github.com/raaajjjjj/mirage-tactical-pomdp/releases/tag/env-v0.2.1) before training (`v0.2.0` at `fuse=10, defuse=6` had collapsed to `0%` post-plant defuses vs. `Good Scripted`). Evaluated on `20` held-out `eval_configs` × `5` seeds × `500` eps (`Tune #1`: `lr=3e-4`, `ent_coef=0.012`, `def_gamma=0.999`):
 
-| Attacker \ Defender | Camper `[95% CI]` | Patrol & Peek `[95% CI]` | `PPO-Def Gen1` `[95% CI]` | Aggr. Rusher (OOD) `[95% CI]` |
-|---|---:|---:|---:|---:|
-| `Random-Valid` | `0.4%` `[0.0, 0.8]` | `0.9%` `[0.3, 1.6]` | `0.4%` `[0.1, 0.8]` | `1.4%` `[0.6, 2.4]` |
-| `Shortest-Path Rush` | `3.4%` `[1.0, 6.2]` | `60.4%` `[40.5, 80.0]` | `18.0%` `[10.3, 26.6]` | `85.4%` `[70.6, 99.7]` |
-| `PPO-Atk Gen0` | `56.6%` `[41.0, 71.6]` | `86.2%` `[79.0, 92.5]` | `47.0%` `[37.0, 57.0]` | `64.1%` `[52.2, 76.5]` |
-| **`PPO-Atk Gen2 (League)`** | **`73.7%`** `[60.3, 87.2]` | **`89.7%`** `[82.8, 94.6]` | **`91.9%`** `[84.4, 97.8]` | `63.6%` `[48.7, 77.3]` |
-| `Good Scripted` | `73.2%` `[56.8, 87.7]` | `78.6%` `[62.5, 92.2]` | `81.2%` `[68.4, 91.4]` | `87.6%` `[75.4, 97.5]` |
-| `PPO-Oracle (Upper)` | `63.9%` `[46.3, 79.6]` | `85.6%` `[78.0, 91.5]` | `58.6%` `[40.8, 75.8]` | `73.6%` `[56.1, 89.0]` |
+| Attacker \ Defender | Camper `[95% CI]` | Patrol & Peek `[95% CI]` | `PPO-Def Gen1` `[95% CI]` | `PPO-Def Gen3` `[95% CI]` | Aggr. Rusher (OOD) `[95% CI]` |
+|---|---:|---:|---:|---:|---:|
+| `Random-Valid` | `0.1%` `[0.0, 0.4]` | `0.4%` `[0.0, 1.0]` | `0.3%` `[0.0, 0.8]` | `0.0%` `[0.0, 0.2]` | `0.6%` `[0.1, 1.4]` |
+| `Shortest-Path Rush` | `3.5%` `[1.2, 6.2]` | `44.0%` `[25.8, 62.2]` | `8.9%` `[2.7, 17.0]` | `6.5%` `[2.8, 11.7]` | `76.4%` `[58.4, 92.1]` |
+| `PPO-Atk Gen0` | `51.0%` `[35.5, 66.1]` | `72.7%` `[60.8, 83.6]` | `26.3%` `[11.9, 42.6]` | `21.2%` `[8.8, 36.6]` | `60.2%` `[46.6, 73.6]` |
+| **`PPO-Atk Gen2 (League)`** | **`79.0%`** `[64.4, 91.6]` | **`92.5%`** `[86.4, 97.1]` | **`98.3%`** `[95.8, 99.6]` | **`81.8%`** `[56.8, 98.1]` | `57.7%` `[43.6, 71.7]` |
+| `Good Scripted` | `62.8%` `[46.4, 78.4]` | `65.2%` `[49.3, 79.9]` | `56.4%` `[41.4, 73.0]` | **`53.7%`** `[39.2, 69.6]` | `71.0%` `[54.4, 86.4]` |
+| `PPO-Oracle (Upper)` | `54.3%` `[36.0, 70.6]` | `73.7%` `[61.1, 83.6]` | `46.8%` `[24.4, 68.8]` | `41.0%` `[19.0, 62.8]` | `68.6%` `[54.7, 80.5]` |
 
-- **What Worked (League Attacker PASS):** Anchored self-play (`PPO-Atk Gen2`) improved held-out attacker WR across all training/eval defenders — beating `Random-Valid` (`+73.28%`), `Shortest-Path Rush` (`+70.32%`) vs. `camper`, cutting dry-peek deaths by `67.8%` (`0.443` vs. `1.374` / round), cutting `train − eval` camper overfitting from `+39.0%` (`Gen 0`) to `+24.0%`, and lifting WR against `PPO-Def Gen1` from `47.0%` (`Gen 0`) to `91.9%` (`+44.88%` `[+33.96, +57.00]`).
-- **Honest Negative Result (`Phase-2 Gate PASS: False`):** `PPO-Def Gen1` crushed `PPO-Atk Gen0` (`53.0%` Def WR vs. `13.8%` `patrol_and_peek`, `+39.20%` `[+27.56, +50.04]`) and held `Shortest-Path Rush` to `18.0%` plant/win rate, **but failed to beat scripted defenders against `Good Scripted`** (`18.8%` vs. `26.8%` `camper`, diff `-8.08% [-20.12, +0.76]`, and `21.4%` `patrol`, diff `-2.64% [-21.44, +15.48]`). Across all matchups, `PPO-Def Gen1` had `0%` post-plant defuse completions (`def|pl = 0%`, vs. `61%` scripted `camper` retake vs. `Rush`), winning solely by denying pre-plant entries rather than completing 6 consecutive contiguous `MODE_HOLDING` ticks on the bomb, and then got exploited back to `91.9%` by `PPO-Atk Gen2`. Both `Gen 0` and `Gen 2` also remained below `Shortest-Path Rush` against held-out OOD `aggressive_rusher` (`63.6%` vs. `85.4%`).
+- **What Worked:**
+  - **League Attacker (PASS):** `PPO-Atk Gen2` outperformed `Random-Valid` (`+78.84%`, CI `[+64.12%, +91.24%]`) and `Shortest-Path Rush` (`+75.48%`, CI `[+60.76%, +87.80%]`) vs. `camper`, cut dry-peek deaths by `82.4%` (`0.245` vs. `1.390` / round), reduced `train − eval` camper gen gap (`+38.3%` `Gen 0` → `+18.4%` `Gen 2`), and topped `PPO-Oracle` (`79.0%` vs. `54.3%` camper; `92.5%` vs. `73.7%` patrol).
+  - **Retake Curriculum + PFSP `PPO-Def Gen3`:** Adding the `192k` post-plant retake pre-drill and `def_gamma = 0.999` lifted post-plant defusal completion (`def|pl`) from `0%` (`v0.2.0`) to **`63.0%`** vs. `Rush`, **`10.6%`** vs. `Good Scripted`, **`25%`** vs. `PPO-Atk Gen0`, and **`8.7%`** vs. `PPO-Atk Gen2`. `PPO-Def Gen3` beat both `camper` and `patrol_and_peek` against `PPO-Atk Gen0` (`78.8%` Def WR vs. `49.0%` / `27.3%`; diff `+29.76%` `[+14.72%, +45.44%]` and `+51.52%` `[+31.04%, +67.92%]`) and held `Good Scripted` lower than both (`53.7%` Atk WR vs. `62.8%` `camper` / `65.2%` `patrol`).
+- **Honest Negative Results (`Phase-2 Gate PASS: False`):** Although `PPO-Def Gen3` beat both `camper` (`+9.08%`) and `patrol_and_peek` (`+11.52%`) in point win rate against `Good Scripted`, its 20-config two-axis 95% CIs still spanned zero (`[-8.24%, +25.72%]` and `[-7.45%, +28.32%]`), so the strict non-zero CI criterion in `GATE_PHASE2.md` was not met. Both `PPO-Atk Gen0` (`60.2%`) and `Gen 2` (`57.7%`) also trailed `Shortest-Path Rush` (`76.4%`) against held-out OOD `aggressive_rusher` defenders.
 
 ![Phase-2 League Results](outputs/phase2_league_results.png)
+
+**Interactive Tactical Radar (`index.html`):** Open [`index.html`](index.html) in any browser (zero dependencies) for a 162-cell Mirage POMDP replay & belief heatmap viewer (`ExactGraphHMM` vs. `ResidualGraphBelief`, `team_vis_mask` fog, Cheating Oracle toggle, timeline scrubber, JSON upload, and local JS sandbox).
+
+## Method Framing, Limitations & Paper Alignment (MAPPO / SMACv2)
+
+Positioned against **Yu et al. ([MAPPO](https://arxiv.org/abs/2103.01955))** and **Ellis et al., NeurIPS 2023 ([SMACv2](https://arxiv.org/abs/2212.07489))**, with exact code-level distinctions verified:
+
+| Method / Design Choice | Alignment & Scope Caveat | Failure Mode Prevented |
+|---|---|---|
+| **Asymmetric / Privileged-Critic CTDE** ([`ppo.py`](src/mirage_pomdp/ppo.py)) | Team-level `oracle_obs` critic (`EP`-style shared privileged state outputting one team scalar; no PopArt value normalization; dead agents masked out of `pg_loss` and `ent_loss` via `alive_m`, rather than SMAC MAPPO's `0_a` per-agent critic input replacement). `PPO-Oracle` is kept strictly as a non-deployable upper bound. Two-agent `IPPO` vs. `MAPPO` critic ablation has not been run (Yu et al., p. 6 report comparable 2-agent performance on Hanabi). | Conflating privileged training state with deployable POMDP gains; dead-agent actor gradient corruption. |
+| **Static-Topology Pre-Softmax Masking** ([`ppo.py`](src/mirage_pomdp/ppo.py), [`env_v2.py`](src/mirage_pomdp/env_v2.py)) | Applies `logits.masked_fill(~action_mask, -1e9)` before `Categorical` (`Mask Before Softmax: True`, SMACv2 Table 5), with `dead_action_mask[MODE_HOLDING * max_deg] = True` guaranteeing `>= 1` valid bit. `cell_action_mask` reflects **only static graph topology** (`deg[u]` neighbors) and never leaks enemy range/presence (unlike SMACv2 Section 6.1 EPO attack masks). | Invalid-move sample waste, `NaN` entropies on dead slots, and opponent leakage through action masks. |
+| **Empirical Dense Shaping** ([`env_v2.py`](src/mirage_pomdp/env_v2.py), [`train_phase2_league.py`](scripts/train_phase2_league.py)) | `env_v2.py` computes dense distance/progress shaping (`shaping_coef = 0.08`) using `gamma = 0.99` and switches the target distance map on `bomb_planted` (`dist_to_nearest_site` → `dist[planted_cell]`), while defenders train with `def_gamma = 0.999` — treated as an empirical shaping heuristic rather than Ng-invariant. | Discount-delay hiding bias (`-0.99^16 > -0.99^4`) during losing retakes and phantom penalties on plant ticks. |
+| **Model-Conditional Bayes Filter** ([`hmm.py`](src/mirage_pomdp/hmm.py), [`belief_net.py`](src/mirage_pomdp/belief_net.py)) | `ExactGraphHMM` is exact only under assumed `p_stay = 0.55` uniform-neighbor transitions and `vis_fov`; `ResidualGraphBelief` applies masked logit scaling/shifting prior to `temperature` and `log_softmax`. | Overclaiming Bayes-optimality under opponent policy shift (e.g., OOD `aggressive_rusher` mismatch) or `NaN` gradients on `team_vis`. |
+| **Anchored League Best-Response** ([`train_phase2_league.py`](scripts/train_phase2_league.py)) | Alternating best-response (`atk_gen0` → `def_pretrain`/`def_gen1` → `atk_gen2` → `def_gen3`) against scripted anchors + recent checkpoints (anchored PSRO-style, not uniform-history FSP). | Post-plant cold-start collapse and single-generation over-exploitation between attacker and defender policies. |
+| **4-Way Disjoint Pools & OOD Hold-Out** ([`configs.py`](src/mirage_pomdp/configs.py), [`calibrate_baselines.py`](scripts/calibrate_baselines.py)) | Disjoint spawn pairs, camper anchors, patrol loops, and interp/extrap timings with two-axis `seed × config` bootstrap CIs and isolated `aggressive_rusher`; single `162`-cell Mirage graph (individual staging cell IDs and `camper`/`patrol` archetypes recur across splits). | Open-loop / layout memorization (SMACv2 Sections 5–6) and hidden inflation of aggregate CIs by OOD scenarios. |
 
 ## Scope & Commands
 - **Graph & Visibility:** `data/mirage_graph.json` with `162` navmesh centroids, bounded-degree adjacency (`<= 12`), pairwise distances, precomputed `vis_fov[162, 12, 162]`, and A/B site cell IDs.
@@ -80,7 +97,7 @@ python scripts/train_ppo.py --mode gate --timesteps 350000 --workers 6
 python scripts/plot_gate_results.py
 python scripts/train_and_eval_belief.py
 python scripts/calibrate_v2.py
-python scripts/train_phase2_league.py --mode tune --timesteps 350000 --workers 6
-python scripts/train_phase2_league.py --mode league --timesteps 400000 --workers 5
+python scripts/train_phase2_league.py --mode tune --timesteps 260000 --workers 6
+python scripts/train_phase2_league.py --mode league --timesteps 380000 --workers 5
 python scripts/plot_phase2_league.py
 ```

@@ -50,10 +50,11 @@ def get_git_commit(root: Path) -> str:
 class Phase2Hyperparams:
     lr: float = 4e-4
     ent_coef: float = 0.015
-    ent_coef_end: float = 0.003
+    ent_coef_end: float = 0.001
     vf_coef: float = 0.5
     clip_coef: float = 0.2
     gamma: float = 0.99
+    def_gamma: float = 0.999
     gae_lambda: float = 0.95
     update_epochs: int = 4
     num_minibatches: int = 4
@@ -61,7 +62,9 @@ class Phase2Hyperparams:
     num_envs: int = 32
     hidden_dim: int = 256
     max_grad_norm: float = 0.5
-    total_timesteps: int = 450_000
+    total_timesteps: int = 400_000
+    retake_pretrain_steps: int = 192_000
+    def_steps_mult: float = 1.25
     warm_start_gen2: bool = True
     eval_deterministic: bool = False
 
@@ -91,7 +94,7 @@ def build_v2_model(
 
 
 class LeagueBatchEnv:
-    """Combines sub-environments for anchored attacker or defender PPO training in env-v0.2.0."""
+    """Combines sub-environments for anchored attacker or defender PPO training in env-v0.2.1."""
 
     def __init__(
         self,
@@ -99,69 +102,117 @@ class LeagueBatchEnv:
         configs: list[ScenarioConfig],
         role: str,
         seed: int,
-        opp_model: nn.Module | None = None,
+        opp_models: dict[str, nn.Module] | None = None,
         device: torch.device | None = None,
         deterministic_opp: bool = False,
     ) -> None:
-        assert role in ("atk_gen0", "def_gen1", "atk_gen2")
+        assert role in ("atk_gen0", "def_pretrain", "def_gen1", "atk_gen2", "def_gen3")
         self.graph = graph
         self.role = role
-        self.opp_model = opp_model
+        self.opp_models = opp_models or {}
         self.device = device or torch.device("cpu")
         self.deterministic_opp = deterministic_opp
-        if self.opp_model is not None:
-            self.opp_model.eval()
+        self._drill_rng = np.random.default_rng(seed + 777)
+        for m in self.opp_models.values():
+            m.eval()
 
-        self.specs: list[tuple[str, MirageTacticalEnvV2, object | None]] = []
+        self.specs: list[tuple[str, MirageTacticalEnvV2, object | None, float]] = []
         if role == "atk_gen0":
             self.specs.append(
-                ("camper", MirageTacticalEnvV2(graph, configs, 16, "camper", auto_reset=True, seed=seed), None)
+                ("camper", MirageTacticalEnvV2(graph, configs, 16, "camper", auto_reset=True, seed=seed), None, 0.0)
             )
             self.specs.append(
-                ("patrol", MirageTacticalEnvV2(graph, configs, 16, "patrol_and_peek", auto_reset=True, seed=seed + 10_000), None)
+                ("patrol", MirageTacticalEnvV2(graph, configs, 16, "patrol_and_peek", auto_reset=True, seed=seed + 10_000), None, 0.0)
+            )
+        elif role == "def_pretrain":
+            self.specs.append(
+                ("retake", MirageTacticalEnvV2(graph, configs, 32, "camper", auto_reset=True, seed=seed), GoodScriptedAttackerPolicy(), 0.5)
             )
         elif role == "def_gen1":
-            # 50% frozen Gen-0 Attacker PPO + 25% Shortest-Path Rush + 25% Good Scripted
+            # Full-round defense + retake retention drill (train_configs only)
             self.specs.append(
-                ("atk_model", MirageTacticalEnvV2(graph, configs, 16, "camper", auto_reset=True, seed=seed), None)
+                ("gen0", MirageTacticalEnvV2(graph, configs, 8, "camper", auto_reset=True, seed=seed), None, 0.0)
             )
             self.specs.append(
-                ("rush", MirageTacticalEnvV2(graph, configs, 8, "camper", auto_reset=True, seed=seed + 10_000), ShortestPathRushPolicy(seed=seed + 1))
+                ("rush", MirageTacticalEnvV2(graph, configs, 8, "camper", auto_reset=True, seed=seed + 10_000), ShortestPathRushPolicy(seed=seed + 1), 0.0)
             )
             self.specs.append(
-                ("good", MirageTacticalEnvV2(graph, configs, 8, "camper", auto_reset=True, seed=seed + 20_000), GoodScriptedAttackerPolicy())
-            )
-        else:
-            # 50% frozen Gen-1 Defender PPO + 25% Camper + 25% Patrol (aggressive_rusher strictly excluded)
-            self.specs.append(
-                ("def_model", MirageTacticalEnvV2(graph, configs, 16, "camper", auto_reset=True, seed=seed), None)
+                ("good", MirageTacticalEnvV2(graph, configs, 10, "camper", auto_reset=True, seed=seed + 20_000), GoodScriptedAttackerPolicy(), 0.0)
             )
             self.specs.append(
-                ("camper", MirageTacticalEnvV2(graph, configs, 8, "camper", auto_reset=True, seed=seed + 10_000), None)
+                ("retake", MirageTacticalEnvV2(graph, configs, 6, "camper", auto_reset=True, seed=seed + 30_000), GoodScriptedAttackerPolicy(), 0.75)
+            )
+        elif role == "atk_gen2":
+            # 50% Gen-1 Def + 25% Camper + 25% Patrol (aggressive_rusher strictly excluded)
+            self.specs.append(
+                ("def1", MirageTacticalEnvV2(graph, configs, 16, "camper", auto_reset=True, seed=seed), None, 0.0)
             )
             self.specs.append(
-                ("patrol", MirageTacticalEnvV2(graph, configs, 8, "patrol_and_peek", auto_reset=True, seed=seed + 20_000), None)
+                ("camper", MirageTacticalEnvV2(graph, configs, 8, "camper", auto_reset=True, seed=seed + 10_000), None, 0.0)
+            )
+            self.specs.append(
+                ("patrol", MirageTacticalEnvV2(graph, configs, 8, "patrol_and_peek", auto_reset=True, seed=seed + 20_000), None, 0.0)
+            )
+        else:  # def_gen3 (PFSP league best response vs Gen2 + Gen0 + Good + Rush + Retake retention)
+            self.specs.append(
+                ("gen2", MirageTacticalEnvV2(graph, configs, 10, "camper", auto_reset=True, seed=seed), None, 0.0)
+            )
+            self.specs.append(
+                ("gen0", MirageTacticalEnvV2(graph, configs, 6, "camper", auto_reset=True, seed=seed + 10_000), None, 0.0)
+            )
+            self.specs.append(
+                ("good", MirageTacticalEnvV2(graph, configs, 8, "camper", auto_reset=True, seed=seed + 20_000), GoodScriptedAttackerPolicy(), 0.0)
+            )
+            self.specs.append(
+                ("rush", MirageTacticalEnvV2(graph, configs, 4, "camper", auto_reset=True, seed=seed + 30_000), ShortestPathRushPolicy(seed=seed + 2), 0.0)
+            )
+            self.specs.append(
+                ("retake", MirageTacticalEnvV2(graph, configs, 4, "camper", auto_reset=True, seed=seed + 40_000), GoodScriptedAttackerPolicy(), 0.75)
             )
 
         self.ref_env = self.specs[0][1]
-        self.num_envs = sum(e.num_envs for _, e, _ in self.specs)
+        self.num_envs = sum(e.num_envs for _, e, _, _ in self.specs)
         self.actor_obs_dim = self.ref_env.actor_obs_dim
         self.oracle_obs_dim = self.ref_env.oracle_obs_dim
         self.num_actions = self.ref_env.num_actions
         self.max_deg = self.ref_env.max_deg
         self._last_sub_obs: list[dict[str, np.ndarray]] = []
 
+    def _setup_retake_drill(self, e: MirageTacticalEnvV2, idx: np.ndarray, live_frac: float) -> None:
+        cutoff = int(round(e.num_envs * (1.0 - live_frac)))
+        for b in idx:
+            sc = int(self._drill_rng.choice(self.graph.site_cells))
+            e.bomb_planted[b] = True
+            e.planted_cell[b] = sc
+            e.bomb_fuse_left[b] = e.fuse_ticks
+            e.def_defuse_ticks[b] = 0
+            e.def_half_defused[b] = False
+            e.atk_cell[b] = sc
+            if b < cutoff:
+                e.atk_hp[b] = 0.0
+            else:
+                e.atk_hp[b, 0] = 100.0
+                e.atk_hp[b, 1] = 0.0
+            e.def_hp[b] = 100.0
+            cands = np.where((self.graph.dist[sc] > 400.0) & (self.graph.dist[sc] < 3600.0))[0]
+            e.def_cell[b, 0] = int(self._drill_rng.choice(cands))
+            e.def_cell[b, 1] = int(self._drill_rng.choice(cands))
+            e.prev_def_potential[b] = e._compute_def_potential()[b]
+
     def reset(self, seed: int | None = None) -> dict[str, np.ndarray]:
         self._last_sub_obs = []
-        for idx, (kind, e, pol) in enumerate(self.specs):
+        for idx, (kind, e, pol, live_f) in enumerate(self.specs):
             o, _ = e.reset(seed=(seed + idx * 10_000) if seed is not None else None)
+            if kind == "retake":
+                self._setup_retake_drill(e, np.arange(e.num_envs), live_f)
+                o = e._build_obs()
             if pol is not None and hasattr(pol, "reset_episode"):
                 pol.reset_episode(e)
             self._last_sub_obs.append(o)
         return self._pack_learner_obs()
 
     def _pack_learner_obs(self) -> dict[str, np.ndarray]:
-        is_def = self.role == "def_gen1"
+        is_def = self.role in ("def_pretrain", "def_gen1", "def_gen3")
         ak = "def_actor_obs" if is_def else "actor_obs"
         ok = "def_oracle_obs" if is_def else "oracle_obs"
         mk = "def_action_mask" if is_def else "action_mask"
@@ -172,16 +223,16 @@ class LeagueBatchEnv:
         }
 
     def alive_mask(self) -> np.ndarray:
-        if self.role == "def_gen1":
-            return np.concatenate([e.def_hp > 0.0 for _, e, _ in self.specs], axis=0)
-        return np.concatenate([e.atk_hp > 0.0 for _, e, _ in self.specs], axis=0)
+        if self.role in ("def_pretrain", "def_gen1", "def_gen3"):
+            return np.concatenate([e.def_hp > 0.0 for _, e, _, _ in self.specs], axis=0)
+        return np.concatenate([e.atk_hp > 0.0 for _, e, _, _ in self.specs], axis=0)
 
     def step(self, learner_actions: np.ndarray) -> tuple[dict[str, np.ndarray], np.ndarray, np.ndarray, np.ndarray]:
         new_sub_obs: list[dict[str, np.ndarray]] = []
         rews, dones, wins = [], [], []
         offset = 0
 
-        for idx, (kind, e, pol) in enumerate(self.specs):
+        for idx, (kind, e, pol, live_f) in enumerate(self.specs):
             n = e.num_envs
             act_slice = learner_actions[offset : offset + n]
             offset += n
@@ -191,11 +242,11 @@ class LeagueBatchEnv:
                 o, r, tm, tr, info = e.step(act_slice)
                 done = tm | tr
                 win = info["attacker_win"]
-            elif self.role == "def_gen1":
-                if kind == "atk_model":
-                    assert self.opp_model is not None
+            elif self.role in ("def_pretrain", "def_gen1", "def_gen3"):
+                if kind in self.opp_models:
+                    opp_m = self.opp_models[kind]
                     with torch.no_grad():
-                        opp_a, _, _, _, _ = self.opp_model.get_action_and_value(
+                        opp_a, _, _, _, _ = opp_m.get_action_and_value(
                             torch.as_tensor(prev_o["actor_obs"], device=self.device),
                             torch.as_tensor(prev_o["oracle_obs"], device=self.device),
                             torch.as_tensor(prev_o["action_mask"], device=self.device),
@@ -208,14 +259,20 @@ class LeagueBatchEnv:
                 done = tm | tr
                 r = info["def_reward"]
                 win = info["defender_win"]
-                if pol is not None and np.any(done):
+                if kind == "retake" and np.any(done):
+                    idx_d = np.where(done)[0]
+                    self._setup_retake_drill(e, idx_d, live_f)
+                    o = e._build_obs()
+                    if pol is not None:
+                        pol.target_site[idx_d] = e.atk_cell[idx_d, 0]
+                elif pol is not None and np.any(done):
                     idx_d = np.where(done)[0]
                     pol.target_site[idx_d] = self.graph.nearest_site_cell[e.atk_cell[idx_d, 0]]
             else:
-                if kind == "def_model":
-                    assert self.opp_model is not None
+                if kind in self.opp_models:
+                    opp_m = self.opp_models[kind]
                     with torch.no_grad():
-                        opp_a, _, _, _, _ = self.opp_model.get_action_and_value(
+                        opp_a, _, _, _, _ = opp_m.get_action_and_value(
                             torch.as_tensor(prev_o["def_actor_obs"], device=self.device),
                             torch.as_tensor(prev_o["def_oracle_obs"], device=self.device),
                             torch.as_tensor(prev_o["def_action_mask"], device=self.device),
@@ -249,17 +306,19 @@ def train_league_agent(
     seed: int,
     device: torch.device,
     oracle_actor: bool = False,
-    opp_model: nn.Module | None = None,
+    opp_models: dict[str, nn.Module] | None = None,
     init_state_dict: dict | None = None,
+    timesteps_override: int | None = None,
 ) -> tuple[MaskedMLPActorCritic, dict]:
     torch.manual_seed(seed)
     np.random.seed(seed)
+    self_is_def = role.startswith("def_")
     env = LeagueBatchEnv(
         graph=graph,
         configs=configs,
         role=role,
         seed=seed,
-        opp_model=opp_model,
+        opp_models=opp_models,
         device=device,
         deterministic_opp=hp.eval_deterministic,
     )
@@ -269,7 +328,8 @@ def train_league_agent(
     optimizer = torch.optim.Adam(model.parameters(), lr=hp.lr, eps=1e-5)
 
     T, B = hp.rollout_steps, env.num_envs
-    num_updates = max(1, hp.total_timesteps // (T * B))
+    tot_steps = timesteps_override if timesteps_override is not None else hp.total_timesteps
+    num_updates = max(1, tot_steps // (T * B))
     obs = env.reset(seed=seed)
     next_done = np.zeros(B, dtype=np.float32)
 
@@ -326,8 +386,8 @@ def train_league_agent(
                 else:
                     next_nonterminal = 1.0 - b_dones[t + 1]
                     next_values = b_values[t + 1]
-                delta = b_rewards[t] + hp.gamma * next_values * next_nonterminal - b_values[t]
-                last_gae = delta + hp.gamma * hp.gae_lambda * next_nonterminal * last_gae
+                delta = b_rewards[t] + (hp.def_gamma if self_is_def else hp.gamma) * next_values * next_nonterminal - b_values[t]
+                last_gae = delta + (hp.def_gamma if self_is_def else hp.gamma) * hp.gae_lambda * next_nonterminal * last_gae
                 advantages[t] = last_gae
             returns = advantages + b_values
 
@@ -487,7 +547,7 @@ def eval_v2_matchup(
 
 
 def _run_league_seed_job(task: tuple[int, dict, int, int, str, str, bool]) -> dict:
-    """Train Gen0 Atk, Gen0 Oracle (if full gate), Gen1 Def, Gen2 Atk for one seed & save checkpoints."""
+    """Train Gen0 Atk, Gen1 Def, Gen2 Atk, Gen3 Def (PFSP league) & Oracle for one seed."""
     cand_idx, hp_dict, s_tr, s_eval, root_str, pool_name, run_oracle = task
     root = Path(root_str)
     graph = MirageGraph.load(root / "data" / "mirage_graph.json")
@@ -495,15 +555,45 @@ def _run_league_seed_job(task: tuple[int, dict, int, int, str, str, bool]) -> di
     target_cfgs = load_config_pool(root / "configs" / f"{pool_name}.json")
     hp = Phase2Hyperparams(**hp_dict)
     dev = torch.device("cpu")
+    def_steps = int(round(hp.total_timesteps * hp.def_steps_mult))
 
-    # 1. Gen 0 Attacker (partial-obs HMM) vs camper + patrol_and_peek
+    # 1. Gen 0 Attacker vs camper + patrol_and_peek
     gen0_atk, st0 = train_league_agent(graph, train_cfgs, "atk_gen0", hp, s_tr, dev)
-    # 2. Gen 1 Defender (partial-obs HMM) vs frozen Gen0 Atk (50%) + Rush (25%) + Good (25%)
-    gen1_def, st1 = train_league_agent(graph, train_cfgs, "def_gen1", hp, s_tr + 100, dev, opp_model=gen0_atk)
-    # 3. Gen 2 Attacker League vs frozen Gen1 Def (50%) + camper (25%) + patrol (25%)
-    init_sd = {k: v.clone() for k, v in gen0_atk.state_dict().items()} if hp.warm_start_gen2 else None
+    # 2A. Defender Retake Curriculum Pre-drill (clear ~90k defusal exploration barrier on train_configs)
+    pre_steps = min(hp.retake_pretrain_steps, hp.total_timesteps)
+    def_pre, st_pre = train_league_agent(
+        graph, train_cfgs, "def_pretrain", hp, s_tr + 50, dev, timesteps_override=pre_steps
+    )
+    # 2B. Gen 1 Defender (warm-started from Retake Drill) vs Gen0 Atk + Rush + Good + Retake retention
+    init_def1 = {k: v.clone() for k, v in def_pre.state_dict().items()}
+    gen1_def, st1 = train_league_agent(
+        graph,
+        train_cfgs,
+        "def_gen1",
+        hp,
+        s_tr + 100,
+        dev,
+        opp_models={"gen0": gen0_atk},
+        init_state_dict=init_def1,
+        timesteps_override=def_steps,
+    )
+    # 3. Gen 2 Attacker (warm-started from Gen0) vs Gen1 Def (50%) + camper (25%) + patrol (25%)
+    init_atk2 = {k: v.clone() for k, v in gen0_atk.state_dict().items()} if hp.warm_start_gen2 else None
     gen2_atk, st2 = train_league_agent(
-        graph, train_cfgs, "atk_gen2", hp, s_tr + 200, dev, opp_model=gen1_def, init_state_dict=init_sd
+        graph, train_cfgs, "atk_gen2", hp, s_tr + 200, dev, opp_models={"def1": gen1_def}, init_state_dict=init_atk2
+    )
+    # 4. Gen 3 Defender (warm-started from Gen1 PFSP league response) vs Gen2 + Gen0 + Good + Rush + Retake
+    init_def3 = {k: v.clone() for k, v in gen1_def.state_dict().items()} if hp.warm_start_gen2 else None
+    gen3_def, st3 = train_league_agent(
+        graph,
+        train_cfgs,
+        "def_gen3",
+        hp,
+        s_tr + 400,
+        dev,
+        opp_models={"gen2": gen2_atk, "gen0": gen0_atk},
+        init_state_dict=init_def3,
+        timesteps_override=hp.total_timesteps,
     )
 
     gen0_orc = None
@@ -519,6 +609,7 @@ def _run_league_seed_job(task: tuple[int, dict, int, int, str, str, bool]) -> di
         torch.save(gen0_atk.state_dict(), ckpt_dir / f"v2_ppo_atk_gen0_seed{s_tr}.pt")
         torch.save(gen1_def.state_dict(), ckpt_dir / f"v2_ppo_def_gen1_seed{s_tr}.pt")
         torch.save(gen2_atk.state_dict(), ckpt_dir / f"v2_ppo_atk_gen2_seed{s_tr}.pt")
+        torch.save(gen3_def.state_dict(), ckpt_dir / f"v2_ppo_def_gen3_seed{s_tr}.pt")
         if gen0_orc is not None:
             torch.save(gen0_orc.state_dict(), ckpt_dir / f"v2_ppo_oracle_seed{s_tr}.pt")
 
@@ -540,6 +631,7 @@ def _run_league_seed_job(task: tuple[int, dict, int, int, str, str, bool]) -> di
         "camper": "camper",
         "patrol_and_peek": "patrol_and_peek",
         "ppo_def_gen1": gen1_def,
+        "ppo_def_gen3": gen3_def,
     }
     if pool_name == "eval_configs":
         def_models["aggressive_rusher"] = "aggressive_rusher"
@@ -548,8 +640,8 @@ def _run_league_seed_job(task: tuple[int, dict, int, int, str, str, bool]) -> di
     for aname, amod in atk_models.items():
         matrix[aname] = {}
         for dname, dmod in def_models.items():
-            # During tune_configs, evaluate only key cells needed to rank hyperparameters cleanly
-            if pool_name == "tune_configs" and aname == "good_scripted" and dname != "ppo_def_gen1":
+            # During tune_configs, skip redundant cells where both atk and def are static scripted
+            if pool_name == "tune_configs" and aname == "good_scripted" and dname in ("camper", "patrol_and_peek"):
                 continue
             r = eval_v2_matchup(graph, target_cfgs, amod, dmod, [s_eval], n_ep, dev, deterministic=hp.eval_deterministic)
             row_entry = {
@@ -570,7 +662,7 @@ def _run_league_seed_job(task: tuple[int, dict, int, int, str, str, bool]) -> di
         "cand_idx": cand_idx,
         "s_tr": s_tr,
         "s_eval": s_eval,
-        "train_stats": {"gen0": st0, "gen1_def": st1, "gen2_atk": st2, "oracle": st_orc},
+        "train_stats": {"gen0": st0, "gen1_def": st1, "gen2_atk": st2, "gen3_def": st3, "oracle": st_orc},
         "matrix": matrix,
     }
 
@@ -619,10 +711,8 @@ def main() -> None:
     if args.mode == "tune":
         # Fixed tuning budget <= 10 configs strictly on tune_configs and TUNE_SEEDS
         candidates = [
-            Phase2Hyperparams(lr=4e-4, ent_coef=0.015, hidden_dim=256, warm_start_gen2=True, total_timesteps=args.timesteps),
-            Phase2Hyperparams(lr=4e-4, ent_coef=0.015, hidden_dim=256, warm_start_gen2=False, total_timesteps=args.timesteps),
-            Phase2Hyperparams(lr=3e-4, ent_coef=0.022, hidden_dim=256, warm_start_gen2=True, total_timesteps=args.timesteps),
-            Phase2Hyperparams(lr=5e-4, ent_coef=0.020, hidden_dim=256, warm_start_gen2=True, total_timesteps=args.timesteps),
+            Phase2Hyperparams(lr=4e-4, ent_coef=0.015, ent_coef_end=0.001, retake_pretrain_steps=192_000, eval_deterministic=False, total_timesteps=args.timesteps),
+            Phase2Hyperparams(lr=3e-4, ent_coef=0.012, ent_coef_end=0.001, retake_pretrain_steps=192_000, eval_deterministic=False, total_timesteps=args.timesteps),
         ]
         assert len(candidates) <= 10
         jobs = [
@@ -630,7 +720,7 @@ def main() -> None:
             for ci, hp in enumerate(candidates)
             for s_tr, s_tu in zip(TRAIN_SEEDS[:3], TUNE_SEEDS[:3])
         ]
-        print(f"Phase-2 Tune: {len(candidates)} configs x 3 seeds = {len(jobs)} jobs on {args.workers} workers...", flush=True)
+        print(f"Phase-2 Tune (v0.2.1): {len(candidates)} configs x 3 seeds = {len(jobs)} jobs on {args.workers} workers...", flush=True)
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             res = list(pool.map(_run_league_seed_job, jobs))
 
@@ -639,29 +729,30 @@ def main() -> None:
             c_rows = [r for r in res if r["cand_idx"] == ci]
             gen2_cam = float(np.mean([r["matrix"]["ppo_atk_gen2"]["camper"]["eval_row"] for r in c_rows]))
             gen2_pat = float(np.mean([r["matrix"]["ppo_atk_gen2"]["patrol_and_peek"]["eval_row"] for r in c_rows]))
-            gen2_def = float(np.mean([r["matrix"]["ppo_atk_gen2"]["ppo_def_gen1"]["eval_row"] for r in c_rows]))
-            gen0_vs_def = float(np.mean([r["matrix"]["ppo_atk_gen0"]["ppo_def_gen1"]["eval_row"] for r in c_rows]))
-            good_vs_def = float(np.mean([r["matrix"]["good_scripted"]["ppo_def_gen1"]["eval_row"] for r in c_rows]))
-            # Joint objective: strong attacker vs scripted + strong defender stopping GoodScripted/Gen0
-            def_strength = 1.0 - 0.5 * (good_vs_def + gen0_vs_def)
+            gen2_def3 = float(np.mean([r["matrix"]["ppo_atk_gen2"]["ppo_def_gen3"]["eval_row"] for r in c_rows]))
+            gen0_vs_def3 = float(np.mean([r["matrix"]["ppo_atk_gen0"]["ppo_def_gen3"]["eval_row"] for r in c_rows]))
+            good_vs_def3 = float(np.mean([r["matrix"]["good_scripted"]["ppo_def_gen3"]["eval_row"] for r in c_rows]))
+            def3_defuse = float(np.mean([r["matrix"]["good_scripted"]["ppo_def_gen3"]["defuse_given_plant"] for r in c_rows]))
+            def_strength = 1.0 - (0.5 * good_vs_def3 + 0.25 * gen0_vs_def3 + 0.25 * gen2_def3)
             atk_strength = 0.5 * (gen2_cam + gen2_pat)
-            score = 0.5 * atk_strength + 0.5 * def_strength
+            score = 0.45 * atk_strength + 0.55 * def_strength
             entry = {
                 "idx": ci,
                 "hp": asdict(hp),
                 "tune_gen2_camper_wr": gen2_cam,
                 "tune_gen2_patrol_wr": gen2_pat,
-                "tune_gen2_vs_def_wr": gen2_def,
-                "tune_def_vs_good_def_wr": 1.0 - good_vs_def,
-                "tune_def_vs_gen0_def_wr": 1.0 - gen0_vs_def,
+                "tune_gen2_vs_def3_wr": gen2_def3,
+                "tune_def3_vs_good_def_wr": 1.0 - good_vs_def3,
+                "tune_def3_vs_gen0_def_wr": 1.0 - gen0_vs_def3,
+                "tune_def3_good_defuse_given_plant": def3_defuse,
                 "score": score,
             }
             all_tune.append(entry)
             print(
-                f"Tune {ci} (lr={hp.lr}, ent={hp.ent_coef}, warm={hp.warm_start_gen2}): "
-                f"Gen2(cam={gen2_cam*100:.1f}%, pat={gen2_pat*100:.1f}%, vsDef={gen2_def*100:.1f}%) | "
-                f"DefWR(vsGood={entry['tune_def_vs_good_def_wr']*100:.1f}%, vsGen0={entry['tune_def_vs_gen0_def_wr']*100:.1f}%) | "
-                f"score={score*100:.2f}%",
+                f"Tune {ci} (lr={hp.lr}, ent={hp.ent_coef}, det={hp.eval_deterministic}): "
+                f"Gen2(cam={gen2_cam*100:.1f}%, pat={gen2_pat*100:.1f}%, vsD3={gen2_def3*100:.1f}%) | "
+                f"Def3WR(vsGood={entry['tune_def3_vs_good_def_wr']*100:.1f}% [def|pl={def3_defuse*100:.1f}%], "
+                f"vsGen0={entry['tune_def3_vs_gen0_def_wr']*100:.1f}%) | score={score*100:.2f}%",
                 flush=True,
             )
         best = max(all_tune, key=lambda x: x["score"])
@@ -695,7 +786,7 @@ def main() -> None:
 
     n_interp = sum(1 for c in eval_cfgs if c.split == "eval_interp")
     atk_names = ["random_valid", "shortest_path_rush", "good_scripted", "ppo_atk_gen0", "ppo_atk_gen2", "ppo_oracle"]
-    def_names = ["camper", "patrol_and_peek", "aggressive_rusher", "ppo_def_gen1"]
+    def_names = ["camper", "patrol_and_peek", "aggressive_rusher", "ppo_def_gen1", "ppo_def_gen3"]
 
     agg_matrix: dict[str, dict[str, dict]] = {}
     for an in atk_names:
@@ -713,11 +804,13 @@ def main() -> None:
 
     c_gen2_vs_rand = diff_ci(agg_matrix["ppo_atk_gen2"]["camper"], agg_matrix["random_valid"]["camper"])
     c_gen2_vs_rush = diff_ci(agg_matrix["ppo_atk_gen2"]["camper"], agg_matrix["shortest_path_rush"]["camper"])
-    c_def_vs_cam_good = diff_ci(agg_matrix["good_scripted"]["ppo_def_gen1"], agg_matrix["good_scripted"]["camper"], invert_for_def=True)
-    c_def_vs_pat_good = diff_ci(agg_matrix["good_scripted"]["ppo_def_gen1"], agg_matrix["good_scripted"]["patrol_and_peek"], invert_for_def=True)
-    c_def_vs_cam_g0 = diff_ci(agg_matrix["ppo_atk_gen0"]["ppo_def_gen1"], agg_matrix["ppo_atk_gen0"]["camper"], invert_for_def=True)
-    c_def_vs_pat_g0 = diff_ci(agg_matrix["ppo_atk_gen0"]["ppo_def_gen1"], agg_matrix["ppo_atk_gen0"]["patrol_and_peek"], invert_for_def=True)
-    c_gen2_vs_gen0_on_def = diff_ci(agg_matrix["ppo_atk_gen2"]["ppo_def_gen1"], agg_matrix["ppo_atk_gen0"]["ppo_def_gen1"])
+    c_def3_vs_cam_good = diff_ci(agg_matrix["good_scripted"]["ppo_def_gen3"], agg_matrix["good_scripted"]["camper"], invert_for_def=True)
+    c_def3_vs_pat_good = diff_ci(agg_matrix["good_scripted"]["ppo_def_gen3"], agg_matrix["good_scripted"]["patrol_and_peek"], invert_for_def=True)
+    c_def3_vs_cam_g0 = diff_ci(agg_matrix["ppo_atk_gen0"]["ppo_def_gen3"], agg_matrix["ppo_atk_gen0"]["camper"], invert_for_def=True)
+    c_def3_vs_pat_g0 = diff_ci(agg_matrix["ppo_atk_gen0"]["ppo_def_gen3"], agg_matrix["ppo_atk_gen0"]["patrol_and_peek"], invert_for_def=True)
+    c_def3_vs_cam_g2 = diff_ci(agg_matrix["ppo_atk_gen2"]["ppo_def_gen3"], agg_matrix["ppo_atk_gen2"]["camper"], invert_for_def=True)
+    c_def3_vs_def1_g2 = diff_ci(agg_matrix["ppo_atk_gen2"]["ppo_def_gen3"], agg_matrix["ppo_atk_gen2"]["ppo_def_gen1"], invert_for_def=True)
+    c_gen2_vs_gen0_on_def1 = diff_ci(agg_matrix["ppo_atk_gen2"]["ppo_def_gen1"], agg_matrix["ppo_atk_gen0"]["ppo_def_gen1"])
 
     dry_gen2 = agg_matrix["ppo_atk_gen2"]["camper"]["atk_dry_deaths_per_round"]
     dry_rush = agg_matrix["shortest_path_rush"]["camper"]["atk_dry_deaths_per_round"]
@@ -725,18 +818,20 @@ def main() -> None:
         "atk_gen2_beats_random_camper_ci": list(c_gen2_vs_rand),
         "atk_gen2_beats_rush_camper_ci": list(c_gen2_vs_rush),
         "atk_gen2_lower_dry_than_rush": dry_gen2 < dry_rush,
-        "def_gen1_vs_camper_against_good_ci": list(c_def_vs_cam_good),
-        "def_gen1_vs_patrol_against_good_ci": list(c_def_vs_pat_good),
-        "def_gen1_vs_camper_against_gen0_ci": list(c_def_vs_cam_g0),
-        "def_gen1_vs_patrol_against_gen0_ci": list(c_def_vs_pat_g0),
-        "gen2_vs_gen0_against_def_gen1_ci": list(c_gen2_vs_gen0_on_def),
+        "def_gen3_vs_camper_against_good_ci": list(c_def3_vs_cam_good),
+        "def_gen3_vs_patrol_against_good_ci": list(c_def3_vs_pat_good),
+        "def_gen3_vs_camper_against_gen0_ci": list(c_def3_vs_cam_g0),
+        "def_gen3_vs_patrol_against_gen0_ci": list(c_def3_vs_pat_g0),
+        "def_gen3_vs_camper_against_gen2_ci": list(c_def3_vs_cam_g2),
+        "def_gen3_vs_def1_against_gen2_ci": list(c_def3_vs_def1_g2),
+        "gen2_vs_gen0_against_def_gen1_ci": list(c_gen2_vs_gen0_on_def1),
     }
     phase2_pass = bool(
         c_gen2_vs_rand[1] > 0.0
         and c_gen2_vs_rush[1] > 0.0
         and dry_gen2 < dry_rush
-        and c_def_vs_cam_good[1] > 0.0
-        and c_def_vs_pat_good[1] > 0.0
+        and c_def3_vs_cam_good[1] > 0.0
+        and c_def3_vs_pat_good[1] > 0.0
     )
 
     report = {

@@ -1,54 +1,47 @@
-# Phase-2 League Evaluation Report (`env-v0.2.0`)
+# Phase-2 League Evaluation Report (`env-v0.2.1`)
 
-- **Env Version:** `v0.2.0` (`fuse_ticks=10`, `defuse_ticks=6`, simultaneous stepping)
-- **Git Commit:** `f480cf1b`
+- **Env Version:** `v0.2.1` (`fuse_ticks=16`, `defuse_ticks=5`, halfway checkpoint, simultaneous stepping)
+- **Git Commit:** `78f5ab6c`
 - **Phase-2 Gate PASS:** `False`
 
 ## Round-Robin Cross-Play Matrix (Held-Out `eval_configs` × 5 Seeds × 500 Eps)
 
-| Attacker \ Defender | Camper | Patrol &
-Peek | PPO-Def
-Gen1 | Aggr. Rusher
-(OOD) |
-|---|---|---|---|---|
-| Random-Valid | **0.4%** `[0.0, 0.8]` (pl 1%, def|pl 33%) | **0.9%** `[0.3, 1.6]` (pl 1%, def|pl 26%) | **0.4%** `[0.1, 0.8]` (pl 0%, def|pl 0%) | **1.4%** `[0.6, 2.4]` (pl 2%, def|pl 5%) |
-| Shortest Rush | **3.4%** `[1.0, 6.2]` (pl 9%, def|pl 61%) | **60.4%** `[40.5, 80.0]` (pl 82%, def|pl 26%) | **18.0%** `[10.3, 26.6]` (pl 18%, def|pl 0%) | **85.4%** `[70.6, 99.7]` (pl 86%, def|pl 0%) |
-| PPO-Atk Gen0 | **56.6%** `[41.0, 71.6]` (pl 62%, def|pl 8%) | **86.2%** `[79.0, 92.5]` (pl 93%, def|pl 7%) | **47.0%** `[37.0, 57.0]` (pl 47%, def|pl 0%) | **64.1%** `[52.2, 76.5]` (pl 64%, def|pl 0%) |
-| PPO-Atk Gen2 (League) | **73.7%** `[60.3, 87.2]` (pl 79%, def|pl 7%) | **89.7%** `[82.8, 94.6]` (pl 96%, def|pl 7%) | **91.9%** `[84.4, 97.8]` (pl 92%, def|pl 0%) | **63.6%** `[48.7, 77.3]` (pl 64%, def|pl 0%) |
-| Good Scripted | **73.2%** `[56.8, 87.7]` (pl 73%, def|pl 0%) | **78.6%** `[62.5, 92.2]` (pl 86%, def|pl 8%) | **81.2%** `[68.4, 91.4]` (pl 81%, def|pl 0%) | **87.6%** `[75.4, 97.5]` (pl 88%, def|pl 0%) |
-| PPO-Oracle (Upper) | **63.9%** `[46.3, 79.6]` (pl 66%, def|pl 3%) | **85.6%** `[78.0, 91.5]` (pl 93%, def|pl 8%) | **58.6%** `[40.8, 75.8]` (pl 59%, def|pl 0%) | **73.6%** `[56.1, 89.0]` (pl 74%, def|pl 0%) |
+| Attacker \ Defender | Camper | Patrol & Peek | PPO-Def Gen1 | PPO-Def Gen3 | Aggr. Rusher (OOD) |
+|---|---|---|---|---|---|
+| Random-Valid | **0.1%** `[0.0, 0.4]` (pl 0%, def|pl 63%) | **0.4%** `[0.0, 1.0]` (pl 1%, def|pl 56%) | **0.3%** `[0.0, 0.8]` (pl 0%, def|pl 36%) | **0.0%** `[0.0, 0.2]` (pl 0%, def|pl 40%) | **0.6%** `[0.1, 1.4]` (pl 1%, def|pl 53%) |
+| Shortest Rush | **3.5%** `[1.2, 6.2]` (pl 9%, def|pl 61%) | **44.0%** `[25.8, 62.2]` (pl 81%, def|pl 46%) | **8.9%** `[2.7, 17.0]` (pl 16%, def|pl 52%) | **6.5%** `[2.8, 11.7]` (pl 16%, def|pl 63%) | **76.4%** `[58.4, 92.1]` (pl 85%, def|pl 10%) |
+| PPO-Atk Gen0 | **51.0%** `[35.5, 66.1]` (pl 63%, def|pl 19%) | **72.7%** `[60.8, 83.6]` (pl 90%, def|pl 19%) | **26.3%** `[11.9, 42.6]` (pl 29%, def|pl 8%) | **21.2%** `[8.8, 36.6]` (pl 31%, def|pl 25%) | **60.2%** `[46.6, 73.6]` (pl 64%, def|pl 6%) |
+| PPO-Atk Gen2 (League) | **79.0%** `[64.4, 91.6]` (pl 85%, def|pl 7%) | **92.5%** `[86.4, 97.1]` (pl 98%, def|pl 6%) | **98.3%** `[95.8, 99.6]` (pl 98%, def|pl 0%) | **81.8%** `[56.8, 98.1]` (pl 87%, def|pl 9%) | **57.7%** `[43.6, 71.7]` (pl 64%, def|pl 9%) |
+| Good Scripted | **62.8%** `[46.4, 78.4]` (pl 73%, def|pl 14%) | **65.2%** `[49.3, 79.9]` (pl 85%, def|pl 24%) | **56.4%** `[41.4, 73.0]` (pl 60%, def|pl 7%) | **53.7%** `[39.2, 69.6]` (pl 60%, def|pl 11%) | **71.0%** `[54.4, 86.4]` (pl 88%, def|pl 19%) |
+| PPO-Oracle (Upper) | **54.3%** `[36.0, 70.6]` (pl 67%, def|pl 20%) | **73.7%** `[61.1, 83.6]` (pl 89%, def|pl 18%) | **46.8%** `[24.4, 68.8]` (pl 48%, def|pl 4%) | **41.0%** `[19.0, 62.8]` (pl 47%, def|pl 19%) | **68.6%** `[54.7, 80.5]` (pl 72%, def|pl 4%) |
 
 ## Key Generalization, Interp vs Extrap & Gate Differences
 
-- `atk_gen2_beats_random_camper_ci`: **+73.28%** `[+59.96%, +86.96%]`
-- `atk_gen2_beats_rush_camper_ci`: **+70.32%** `[+56.24%, +84.36%]`
+- `atk_gen2_beats_random_camper_ci`: **+78.84%** `[+64.12%, +91.24%]`
+- `atk_gen2_beats_rush_camper_ci`: **+75.48%** `[+60.76%, +87.80%]`
 - `atk_gen2_lower_dry_than_rush`: `True`
-- `def_gen1_vs_camper_against_good_ci`: **-8.08%** `[-20.12%, +0.76%]`
-- `def_gen1_vs_patrol_against_good_ci`: **-2.64%** `[-21.44%, +15.48%]`
-- `def_gen1_vs_camper_against_gen0_ci`: **+9.60%** `[-3.40%, +23.48%]`
-- `def_gen1_vs_patrol_against_gen0_ci`: **+39.20%** `[+27.56%, +50.04%]`
-- `gen2_vs_gen0_against_def_gen1_ci`: **+44.88%** `[+33.96%, +57.00%]`
+- `def_gen3_vs_camper_against_good_ci`: **+9.08%** `[-8.24%, +25.72%]`
+- `def_gen3_vs_patrol_against_good_ci`: **+11.52%** `[-7.45%, +28.32%]`
+- `def_gen3_vs_camper_against_gen0_ci`: **+29.76%** `[+14.72%, +45.44%]`
+- `def_gen3_vs_patrol_against_gen0_ci`: **+51.52%** `[+31.04%, +67.92%]`
+- `def_gen3_vs_camper_against_gen2_ci`: **-2.80%** `[-28.12%, +24.65%]`
+- `def_gen3_vs_def1_against_gen2_ci`: **+16.52%** `[-0.56%, +42.24%]`
+- `gen2_vs_gen0_against_def_gen1_ci`: **+71.96%** `[+55.20%, +87.24%]`
 
 ## Attacker PPO Diagnostics (`eval_configs` vs `train_configs`)
 
-- `ppo_atk_gen0` vs `camper` (Camper): Eval **56.64%** (Interp 65.0%, Extrap 48.3%), Train 95.6%, GenGap +39.0%, Dry/rd 0.592, Peeks/rd 10.54
-- `ppo_atk_gen0` vs `patrol_and_peek` (Patrol &
-Peek): Eval **86.24%** (Interp 87.0%, Extrap 85.4%), Train 92.2%, GenGap +6.0%, Dry/rd 0.098, Peeks/rd 14.42
-- `ppo_atk_gen0` vs `ppo_def_gen1` (PPO-Def
-Gen1): Eval **47.04%** (Interp 49.1%, Extrap 45.0%), Train 57.5%, GenGap +10.4%, Dry/rd 0.608, Peeks/rd 9.01
-- `ppo_atk_gen0` vs `aggressive_rusher` (Aggr. Rusher
-(OOD)): Eval **64.08%** (Interp 58.2%, Extrap 70.0%), Train 70.8%, GenGap +6.7%, Dry/rd 0.523, Peeks/rd 10.35
-- `ppo_atk_gen2` vs `camper` (Camper): Eval **73.68%** (Interp 76.4%, Extrap 71.0%), Train 97.7%, GenGap +24.0%, Dry/rd 0.443, Peeks/rd 12.50
-- `ppo_atk_gen2` vs `patrol_and_peek` (Patrol &
-Peek): Eval **89.68%** (Interp 90.4%, Extrap 89.0%), Train 92.6%, GenGap +2.9%, Dry/rd 0.094, Peeks/rd 14.25
-- `ppo_atk_gen2` vs `ppo_def_gen1` (PPO-Def
-Gen1): Eval **91.92%** (Interp 90.8%, Extrap 93.0%), Train 97.8%, GenGap +5.8%, Dry/rd 0.124, Peeks/rd 14.77
-- `ppo_atk_gen2` vs `aggressive_rusher` (Aggr. Rusher
-(OOD)): Eval **63.60%** (Interp 58.1%, Extrap 69.1%), Train 74.5%, GenGap +10.9%, Dry/rd 0.523, Peeks/rd 9.98
-- `ppo_oracle` vs `camper` (Camper): Eval **63.92%** (Interp 71.0%, Extrap 56.8%), Train 97.5%, GenGap +33.6%, Dry/rd 0.609, Peeks/rd 16.21
-- `ppo_oracle` vs `patrol_and_peek` (Patrol &
-Peek): Eval **85.64%** (Interp 88.5%, Extrap 82.8%), Train 90.3%, GenGap +4.7%, Dry/rd 0.107, Peeks/rd 18.87
-- `ppo_oracle` vs `ppo_def_gen1` (PPO-Def
-Gen1): Eval **58.56%** (Interp 61.2%, Extrap 55.9%), Train 65.7%, GenGap +7.1%, Dry/rd 0.643, Peeks/rd 14.75
-- `ppo_oracle` vs `aggressive_rusher` (Aggr. Rusher
-(OOD)): Eval **73.56%** (Interp 69.3%, Extrap 77.8%), Train 77.7%, GenGap +4.2%, Dry/rd 0.340, Peeks/rd 15.59
+- `ppo_atk_gen0` vs `camper` (Camper): Eval **50.96%** (Interp 54.8%, Extrap 47.1%), Train 89.2%, GenGap +38.3%, Dry/rd 0.652, Peeks/rd 14.81
+- `ppo_atk_gen0` vs `patrol_and_peek` (Patrol & Peek): Eval **72.72%** (Interp 71.4%, Extrap 74.0%), Train 75.0%, GenGap +2.2%, Dry/rd 0.149, Peeks/rd 19.47
+- `ppo_atk_gen0` vs `ppo_def_gen1` (PPO-Def Gen1): Eval **26.32%** (Interp 25.9%, Extrap 26.7%), Train 49.3%, GenGap +23.0%, Dry/rd 0.992, Peeks/rd 10.70
+- `ppo_atk_gen0` vs `ppo_def_gen3` (PPO-Def Gen3): Eval **21.20%** (Interp 22.4%, Extrap 20.0%), Train 46.8%, GenGap +25.6%, Dry/rd 0.780, Peeks/rd 11.14
+- `ppo_atk_gen0` vs `aggressive_rusher` (Aggr. Rusher (OOD)): Eval **60.20%** (Interp 57.0%, Extrap 63.4%), Train 71.9%, GenGap +11.7%, Dry/rd 0.464, Peeks/rd 14.56
+- `ppo_atk_gen2` vs `camper` (Camper): Eval **78.96%** (Interp 74.7%, Extrap 83.2%), Train 97.4%, GenGap +18.4%, Dry/rd 0.245, Peeks/rd 18.71
+- `ppo_atk_gen2` vs `patrol_and_peek` (Patrol & Peek): Eval **92.52%** (Interp 91.9%, Extrap 93.1%), Train 90.8%, GenGap -1.7%, Dry/rd 0.047, Peeks/rd 21.00
+- `ppo_atk_gen2` vs `ppo_def_gen1` (PPO-Def Gen1): Eval **98.28%** (Interp 97.9%, Extrap 98.6%), Train 98.7%, GenGap +0.5%, Dry/rd 0.040, Peeks/rd 24.09
+- `ppo_atk_gen2` vs `ppo_def_gen3` (PPO-Def Gen3): Eval **81.76%** (Interp 83.4%, Extrap 80.1%), Train 87.4%, GenGap +5.7%, Dry/rd 0.065, Peeks/rd 20.04
+- `ppo_atk_gen2` vs `aggressive_rusher` (Aggr. Rusher (OOD)): Eval **57.68%** (Interp 53.5%, Extrap 61.8%), Train 70.3%, GenGap +12.6%, Dry/rd 0.533, Peeks/rd 12.48
+- `ppo_oracle` vs `camper` (Camper): Eval **54.32%** (Interp 55.9%, Extrap 52.7%), Train 89.3%, GenGap +35.0%, Dry/rd 0.520, Peeks/rd 14.98
+- `ppo_oracle` vs `patrol_and_peek` (Patrol & Peek): Eval **73.72%** (Interp 71.7%, Extrap 75.8%), Train 79.2%, GenGap +5.4%, Dry/rd 0.091, Peeks/rd 17.68
+- `ppo_oracle` vs `ppo_def_gen1` (PPO-Def Gen1): Eval **46.76%** (Interp 46.5%, Extrap 47.0%), Train 60.0%, GenGap +13.2%, Dry/rd 0.577, Peeks/rd 15.84
+- `ppo_oracle` vs `ppo_def_gen3` (PPO-Def Gen3): Eval **41.00%** (Interp 42.6%, Extrap 39.4%), Train 56.7%, GenGap +15.7%, Dry/rd 0.411, Peeks/rd 15.20
+- `ppo_oracle` vs `aggressive_rusher` (Aggr. Rusher (OOD)): Eval **68.64%** (Interp 66.6%, Extrap 70.7%), Train 77.3%, GenGap +8.7%, Dry/rd 0.310, Peeks/rd 13.97
