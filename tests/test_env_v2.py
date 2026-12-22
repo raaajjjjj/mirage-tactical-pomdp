@@ -21,7 +21,7 @@ def _load_v2(num_envs: int = 4, bot: str = "camper") -> MirageTacticalEnvV2:
 def test_v2_obs_dimensions_and_zero_cross_team_leakage() -> None:
     env = _load_v2(num_envs=2)
     obs, _ = env.reset()
-    assert ENV_V2_VERSION == "v0.2.0"
+    assert ENV_V2_VERSION == "v0.2.1"
     assert obs["actor_obs"].shape == (2, 2, 579)
     assert obs["def_actor_obs"].shape == (2, 2, 579)
     assert obs["oracle_obs"].shape == (2, 40)
@@ -84,6 +84,32 @@ def test_post_plant_continues_past_max_steps_and_if_atk_die() -> None:
     assert bool(info["defused"][0]) is True
     assert bool(info["defender_win"][0]) is True
     assert term[0] and atk_rew[0] == -1.0
+
+
+def test_post_plant_halfway_defuse_checkpoint() -> None:
+    env = _load_v2(num_envs=1)
+    env.reset()
+    g = env.graph
+    site_c = [c for c in g.site_cells if c in g.site_a_cells][0]
+    env.atk_cell[0] = site_c
+    env.def_cell[0] = site_c
+    env.atk_hp[0] = 0.0
+    env.bomb_planted[0] = True
+    env.planted_cell[0] = site_c
+    env.bomb_fuse_left[0] = 20
+
+    hold = np.full((1, 2), MODE_HOLDING * env.max_deg, dtype=np.int32)
+    peek = np.full((1, 2), MODE_PEEKING * env.max_deg, dtype=np.int32)
+    half = env.defuse_ticks // 2
+    for _ in range(half):
+        env.step(hold, def_actions=hold)
+    assert env.def_half_defused[0] and env.def_defuse_ticks[0] == half
+    # Interrupting with PEEKING preserves halfway checkpoint
+    env.step(hold, def_actions=peek)
+    assert env.def_defuse_ticks[0] == half
+    for _ in range(env.defuse_ticks - half):
+        _, _, term, _, info = env.step(hold, def_actions=hold)
+    assert bool(info["defused"][0]) and bool(term[0])
 
 
 def test_post_plant_fuse_detonation_gives_attacker_win() -> None:

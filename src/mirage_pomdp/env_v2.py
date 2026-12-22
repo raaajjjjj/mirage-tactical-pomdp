@@ -16,7 +16,7 @@ from mirage_pomdp.env import (
 from mirage_pomdp.graph import MirageGraph
 from mirage_pomdp.hmm import ExactGraphHMM
 
-ENV_V2_VERSION = "v0.2.0"
+ENV_V2_VERSION = "v0.2.1"
 
 
 @dataclass(frozen=True)
@@ -48,8 +48,8 @@ class MirageTacticalEnvV2:
         bot_archetype: str = "camper",
         max_steps: int = 72,
         plant_ticks: int = 3,
-        fuse_ticks: int = 10,
-        defuse_ticks: int = 6,
+        fuse_ticks: int = 16,
+        defuse_ticks: int = 5,
         peek_memory_ticks: int = 6,
         last_seen_decay: float = 0.88,
         shaping_coef: float = 0.08,
@@ -172,6 +172,7 @@ class MirageTacticalEnvV2:
         self.planted_cell = np.full(B, -1, dtype=np.int32)
         self.bomb_fuse_left = np.zeros(B, dtype=np.int32)
         self.def_defuse_ticks = np.zeros(B, dtype=np.int32)
+        self.def_half_defused = np.zeros(B, dtype=bool)
 
         self.atk_peeked_cells = np.zeros((B, N), dtype=np.int32)
         self.def_peeked_cells = np.zeros((B, N), dtype=np.int32)
@@ -256,8 +257,8 @@ class MirageTacticalEnvV2:
             d1 = np.where(alive[pb, 1], self.graph.dist[self.def_cell[pb, 1], pc], 1e9)
             min_d = np.minimum(d0, d1)
             out[pb] = (
-                0.5 * (1.0 - np.clip(min_d / 3500.0, 0.0, 1.0))
-                + 0.35 * (self.def_defuse_ticks[pb] / float(self.defuse_ticks))
+                1.0 * (1.0 - min_d / 6000.0)
+                + 0.60 * (self.def_defuse_ticks[pb] / float(self.defuse_ticks))
             ).astype(np.float32)
         return out
 
@@ -294,6 +295,7 @@ class MirageTacticalEnvV2:
         self.planted_cell[idx] = -1
         self.bomb_fuse_left[idx] = 0
         self.def_defuse_ticks[idx] = 0
+        self.def_half_defused[idx] = False
 
         self.atk_peeked_cells[idx] = 0
         self.def_peeked_cells[idx] = 0
@@ -736,10 +738,11 @@ class MirageTacticalEnvV2:
             self.bomb_planted[np_idx] = True
             self.bomb_fuse_left[np_idx] = self.fuse_ticks
             self.def_defuse_ticks[np_idx] = 0
+            self.def_half_defused[np_idx] = False
             # Anchor defender potential to 0 change on plant transition tick
             self.prev_def_potential[np_idx] = self._compute_def_potential()[np_idx]
 
-        # Post-plant countdown & defusal (skip decrement on exact newly_planted tick)
+        # Post-plant countdown & defusal with halfway checkpoint (skip decrement on plant tick)
         already_planted = was_planted
         if np.any(already_planted):
             ap_idx = np.where(already_planted)[0]
@@ -750,7 +753,12 @@ class MirageTacticalEnvV2:
                 & (self.def_mode[ap_idx] == MODE_HOLDING)
             )
             any_defusing = np.any(on_bomb_hold, axis=1)
-            self.def_defuse_ticks[ap_idx] = np.where(any_defusing, self.def_defuse_ticks[ap_idx] + 1, 0)
+            half_ticks = self.defuse_ticks // 2
+            floor_ticks = np.where(self.def_half_defused[ap_idx], half_ticks, 0)
+            self.def_defuse_ticks[ap_idx] = np.where(
+                any_defusing, self.def_defuse_ticks[ap_idx] + 1, floor_ticks
+            )
+            self.def_half_defused[ap_idx] |= self.def_defuse_ticks[ap_idx] >= half_ticks
 
         # Update both HMMs and last-seen channels
         atk_tvis = (atk_vis[:, 0] & atk_alive[:, 0:1]) | (atk_vis[:, 1] & atk_alive[:, 1:2])

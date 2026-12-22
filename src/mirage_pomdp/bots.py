@@ -57,6 +57,30 @@ class ShortestPathRushPolicy:
             MODE_HOLDING * M,
             MODE_MOVING * M + k,
         ).astype(np.int32)
+
+        # In post-plant envs (env-v0.2+), defend the planted bomb by watching best_look or
+        # legally visible enemies in direct LOS (still zero peeking).
+        bomb_planted = getattr(env, "bomb_planted", None)
+        if bomb_planted is not None and np.any(bomb_planted):
+            _, _, atk_sees_def, _ = env._compute_visibility()
+            team_sees_d = atk_sees_def[:, 0, :] | atk_sees_def[:, 1, :]
+            for b in np.where(bomb_planted)[0]:
+                vis_enemies = [
+                    int(env.def_cell[b, d])
+                    for d in range(2)
+                    if team_sees_d[b, d] and env.def_hp[b, d] > 0.0
+                ]
+                for a in range(2):
+                    if env.atk_hp[b, a] <= 0.0:
+                        continue
+                    ca = int(env.atk_cell[b, a])
+                    if vis_enemies:
+                        ec = min(vis_enemies, key=lambda x: float(graph.dist[ca, x]))
+                        if graph.vis_static[ca, ec]:
+                            actions[b, a] = MODE_HOLDING * M + graph.find_facing_k(ca, ec)
+                            continue
+                    if on_site[b, a]:
+                        actions[b, a] = MODE_HOLDING * M + int(env.best_look_facing[ca])
         return actions
 
 

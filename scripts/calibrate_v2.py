@@ -30,8 +30,8 @@ def eval_v2_policy(
     bot_archetype: str,
     seeds: list[int],
     episodes_per_seed: int = 200,
-    fuse_ticks: int = 10,
-    defuse_ticks: int = 6,
+    fuse_ticks: int = 16,
+    defuse_ticks: int = 5,
 ) -> dict:
     n_cfgs, n_seeds = len(configs), len(seeds)
     win_mat = np.zeros((n_seeds, n_cfgs), dtype=np.float64)
@@ -125,7 +125,7 @@ def main() -> None:
     out = {"env_version": ENV_V2_VERSION, "raw_sps_b32": float(sps), "bots": {}, "sensitivity": []}
 
     for bot in ("camper", "patrol_and_peek"):
-        print(f"\n=== Calib Pool ({bot}, 200 eps × 5 seeds, fuse=10, defuse=6) ===", flush=True)
+        print(f"\n=== Calib Pool ({bot}, 200 eps × 5 seeds, fuse=16, defuse=5) ===", flush=True)
         out["bots"][bot] = {}
         for pname, pfac in pols:
             r = eval_v2_policy(graph, calib_cfgs, pfac, bot, EVAL_SEEDS, episodes_per_seed=200)
@@ -137,12 +137,12 @@ def main() -> None:
                 flush=True,
             )
 
-    # 3. +/- 20% Sensitivity sweep on fuse_ticks (8, 10, 12) and defuse_ticks (5, 6, 7)
+    # 3. +/- 20% Sensitivity sweep on fuse_ticks (13, 16, 19) and defuse_ticks (4, 5, 6)
     print("\n=== Sensitivity Sweep on fuse_ticks & defuse_ticks (calib_configs) ===", flush=True)
     all_ok = True
     for bot in ("camper", "patrol_and_peek"):
-        for fuse in (8, 10, 12):
-            for dfu in (5, 6, 7):
+        for fuse in (13, 16, 19):
+            for dfu in (4, 5, 6):
                 r_rand = eval_v2_policy(graph, calib_cfgs, lambda s: RandomValidPolicy(seed=s), bot, EVAL_SEEDS, 100, fuse, dfu)
                 r_rush = eval_v2_policy(graph, calib_cfgs, lambda s: ShortestPathRushPolicy(seed=s), bot, EVAL_SEEDS, 100, fuse, dfu)
                 r_good = eval_v2_policy(graph, calib_cfgs, lambda s: GoodScriptedAttackerPolicy(), bot, EVAL_SEEDS, 100, fuse, dfu)
