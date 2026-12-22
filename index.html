@@ -91,9 +91,9 @@
       color: var(--text);
       white-space: nowrap;
     }
-    .badge.mode-demo { border-color: rgba(56, 189, 248, 0.5); color: var(--atk); background: var(--atk-soft); }
-    .badge.mode-loaded { border-color: rgba(52, 211, 153, 0.5); color: var(--emerald); background: rgba(52, 211, 153, 0.14); }
-    .badge.mode-sandbox { border-color: rgba(251, 191, 36, 0.55); color: var(--amber); background: var(--amber-soft); }
+    .badge.mode-demo { border-color: rgba(56, 189, 248, 0.7); color: #7DD3FC; background: rgba(56, 189, 248, 0.18); font-weight: 700; }
+    .badge.mode-loaded { border-color: rgba(52, 211, 153, 0.75); color: #6EE7B7; background: rgba(52, 211, 153, 0.18); font-weight: 700; }
+    .badge.mode-sandbox { border-color: rgba(251, 191, 36, 0.85); color: #FDE68A; background: rgba(251, 191, 36, 0.22); font-weight: 700; }
     .badge.ood { border-color: rgba(251, 113, 133, 0.7); color: #FDA4AF; background: rgba(251, 113, 133, 0.18); font-weight: 600; }
     .badge.winner-atk { border-color: rgba(56, 189, 248, 0.5); color: var(--atk); }
     .badge.winner-def { border-color: rgba(251, 113, 133, 0.5); color: var(--def); }
@@ -632,10 +632,11 @@
             <button class="seg-btn active" id="btnReplayMode" type="button">Replay Mode</button>
             <button class="seg-btn" id="btnSandboxMode" type="button">Play 1 Round</button>
           </div>
+          <div id="sessionNote" style="margin-top:7px;font-size:11px;line-height:1.4;color:var(--muted);background:var(--panel-2);border:1px solid var(--border);border-radius:6px;padding:6px 8px;"></div>
 
           <div class="sandbox-box" id="sandboxControls">
             <div class="sandbox-notice">
-              <strong>Interactive Sandbox:</strong> Local JS scripted bot using exact 162-cell <code>vis_fov</code> + HMM rules (not the PyTorch PPO checkpoint). Click an adjacent highlighted cell on the map to act as <strong>A0</strong>.
+              <strong>Interactive Sandbox (Local JS Bot):</strong> Rule-based JS bot + live 162-cell <code>vis_fov</code>/HMM filter — <strong>not</strong> the PyTorch PPO policy. Click any highlighted adjacent cell to act as <strong>A0</strong>.
             </div>
             <div class="action-mode-bar">
               <button class="act-btn active" data-act="MOVE" type="button">[M] Move</button>
@@ -838,11 +839,27 @@
       const meta = rep.meta || {};
       const badges = [];
       if (state.sandbox.active) {
-        badges.push(`<span class="badge mode-sandbox">Interactive Sandbox</span>`);
+        badges.push(`<span class="badge mode-sandbox">Interactive Sandbox · Local JS Bot</span>`);
       } else if (state.sourceKind === "LOADED") {
-        badges.push(`<span class="badge mode-loaded">Loaded Sim Log</span>`);
+        badges.push(`<span class="badge mode-loaded">Loaded Sim Log · Uploaded JSON</span>`);
       } else {
-        badges.push(`<span class="badge mode-demo">Demo Replay</span>`);
+        badges.push(`<span class="badge mode-demo">Demo Replay · 1 Illustrative Round</span>`);
+      }
+      const sessionNote = document.getElementById("sessionNote");
+      if (state.sandbox.active) {
+        modeBadgeSide.textContent = "SANDBOX · JS BOT";
+        modeBadgeSide.style.color = "var(--amber)";
+        sessionNote.style.display = "none";
+      } else if (state.sourceKind === "LOADED") {
+        modeBadgeSide.textContent = "LOADED SIM LOG";
+        modeBadgeSide.style.color = "var(--emerald)";
+        sessionNote.style.display = "block";
+        sessionNote.innerHTML = "<strong>Loaded Sim Log:</strong> Replaying validated telemetry from your uploaded JSON file.";
+      } else {
+        modeBadgeSide.textContent = "DEMO REPLAY";
+        modeBadgeSide.style.color = "var(--atk)";
+        sessionNote.style.display = "block";
+        sessionNote.innerHTML = "<strong>Demo Replay:</strong> Embedded 29-tick <code>env-v0.2.1</code> round (<code>GoodScripted</code> vs. <code>Patrol</code>) — one illustrative episode, <strong>not</strong> a summary of the Phase-2 <code>PASS: False</code> aggregate.";
       }
       if (meta.env_version) badges.push(`<span class="badge">${escapeHtml(meta.env_version)}</span>`);
       if (meta.eval_pool) badges.push(`<span class="badge">${escapeHtml(meta.eval_pool)}</span>`);
@@ -1694,8 +1711,6 @@
       document.getElementById("btnReplayMode").classList.toggle("active", !enabled);
       document.getElementById("btnSandboxMode").classList.toggle("active", enabled);
       sandboxControls.classList.toggle("visible", enabled);
-      modeBadgeSide.textContent = enabled ? "SANDBOX" : "REPLAY";
-      modeBadgeSide.style.color = enabled ? "var(--amber)" : "var(--atk)";
       scrubberBar.style.opacity = enabled ? "0.7" : "1";
       if (enabled) {
         initSandboxRound();

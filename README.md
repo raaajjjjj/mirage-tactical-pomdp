@@ -68,7 +68,9 @@ Pre-registered rules and evaluation protocol in [`ENV_SPEC_v0.2.md`](ENV_SPEC_v0
 
 ![Phase-2 League Results](outputs/phase2_league_results.png)
 
-**Interactive Tactical Radar (`index.html`):** Open [`index.html`](index.html) in any browser (zero dependencies) for a 162-cell Mirage POMDP replay & belief heatmap viewer (`ExactGraphHMM` vs. `ResidualGraphBelief`, `team_vis_mask` fog, Cheating Oracle toggle, timeline scrubber, JSON upload, and local JS sandbox).
+**Interactive Tactical Radar (`index.html`):** Open [`index.html`](index.html) in any browser (zero dependencies) for a 162-cell Mirage POMDP replay & belief heatmap viewer (`ExactGraphHMM` vs. `ResidualGraphBelief`, `team_vis_mask` fog, Cheating Oracle toggle, timeline scrubber, schema-validated `Loaded Sim Log` JSON upload, and `Interactive Sandbox` local JS bot). Its embedded 29-tick `Demo Replay` illustrates one `env-v0.2.1` A-site peek/plant/retake round rather than summarizing the Phase-2 `PASS: False` aggregate.
+
+**Tracked Results & Reproducibility Audit:** All evaluation JSON reports (`outputs/phase2_league_report.json`, `outputs/PHASE2_SUMMARY.md`, `outputs/phase2_league_results.png`, `outputs/tune_v2_results.json`, `outputs/calibration_v2.json`, `outputs/phase1_gate_report.json`, `outputs/belief_eval_report.json`), disjoint config pools (`configs/*.json`), and `data/mirage_graph.json` are tracked directly in git (`HEAD` commit `e74adf3` / updated here), whereas `checkpoints/*.pt` weights remain `.gitignore`d locally. Reviewers can verify the `env-v0.2.1` numbers directly from `outputs/phase2_league_report.json` (`python scripts/plot_phase2_league.py`) or re-run the full training + held-out evaluation pipeline from scratch via `python scripts/train_phase2_league.py --mode league --timesteps 380000 --workers 5`.
 
 ## Method Framing, Limitations & Paper Alignment (MAPPO / SMACv2)
 
